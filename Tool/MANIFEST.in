@@ -1,0 +1,8 @@
+include README.md LICENSE THIRD_PARTY_NOTICES.md
+include requirements*.txt install.sh install.ps1
+recursive-include examples *.java *.yaml
+recursive-include configs *.env
+include scripts/reproduce_table1.py
+recursive-include licenses *.txt
+recursive-include tests *.py
+global-exclude *.pyc *.class .DS_Store
