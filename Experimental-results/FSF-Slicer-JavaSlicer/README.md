@@ -1,0 +1,5 @@
+# JavaSlicer Baseline Summary
+
+This package documents the JavaSlicer 1.3.1 baseline in the manuscript's RQ1 size comparison. JavaSlicer performs static backward slicing from return observations using a system dependence graph. Across **740 matched scenarios** from **250 Java source files** spanning **56 program families**, the slices retained an average of **76.76%** of the original lines of code, **76.02%** of the executable statements, and **68.04%** of the cyclomatic complexity. The archived FSF slices retained **60.79%**, **53.19%**, and **54.19%**, respectively, with lower average retention on all three measures.
+
+The JavaSlicer rerun covered **941 archived tasks**. It reproduced **938 slices** byte for byte and compiled all 938. The other three tasks had no slice available in either the archive or the rerun. The JVM replay matched the recorded training and held-out observations for all **740 scenarios** in the comparison. 

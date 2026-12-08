@@ -1,0 +1,34 @@
+{
+  "scope": "Retained JavaSlicer task records from a historical JVM replay subset",
+  "configurations": [
+    "JavaSlicer"
+  ],
+  "training_pairs_per_configuration": 8075,
+  "held_out_pairs_per_configuration": 20383,
+  "runtime": "openjdk version \"1.8.0_504\"\nOpenJDK Runtime Environment (Zulu 8.96.0.205-CA-macos-aarch64) (build 1.8.0_504-b01)\nOpenJDK 64-Bit Server VM (Zulu 8.96.0.205-CA-macos-aarch64) (build 25.504-b01, mixed mode)",
+  "compiler": "javac 1.8.0_504",
+  "observer_sha256": "1e6a447dfefaddd917d4ecf65160e8ba9eaedfdf98f71fba3446be5d15c1119d",
+  "tasks": 570,
+  "programs": 250,
+  "method_attempts": 570,
+  "check_status": {
+    "matched": 570
+  },
+  "distinct_compilations": 260,
+  "compile_status": {
+    "ok": 260
+  },
+  "distinct_jvm_invocations": 597,
+  "jvm_status": {
+    "ok": 597
+  },
+  "observation_fields": [
+    "ordered_input_index",
+    "value_or_exception_kind",
+    "java_type",
+    "value"
+  ],
+  "replay_preserves_training_and_holdout_partitions": true,
+  "historical_input_archive_sha256": "8e02e0fc1881d17aff107d13dc33bf8f8693c9f36086541b64893b2d736626ea",
+  "retained_evidence_archive_sha256": "4e84d2528aed515045ce5c22f99fb7ab33090efa4dcfb3ce0081db14aceb4e8f"
+}

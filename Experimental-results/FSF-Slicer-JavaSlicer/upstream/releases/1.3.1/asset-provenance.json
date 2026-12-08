@@ -1,0 +1,14 @@
+{
+  "release_page": "https://github.com/mistupv/JavaSlicer/releases/tag/1.3.1",
+  "release_metadata_endpoint": "https://api.github.com/repos/mistupv/JavaSlicer/releases/tags/1.3.1",
+  "tag": "1.3.1",
+  "tag_commit": "baae107dd571f5b9bb936b9a6920b974a9220a83",
+  "published_at": "2022-06-26T18:05:14Z",
+  "asset_id": 69698626,
+  "asset_name": "sdg-cli.jar",
+  "asset_download_url": "https://github.com/mistupv/JavaSlicer/releases/download/1.3.1/sdg-cli.jar",
+  "asset_size_bytes": 8779333,
+  "sha256": "7aa0a2246a20c6304e934790a6f912d8204e792c50b90fe8bcb2d1cfdd93fa48",
+  "copy_source": "Byte-for-byte copy of the author’s JavaSlicer 1.3.1 release JAR retained by the historical experiment.",
+  "verification": "The historical experiment records the original GitHub release download URL and this SHA-256. The bundled bytes match that digest and the byte count of the asset returned by GitHub. A live GitHub asset range from byte 1024 through byte 2047 was also verified byte for byte."
+}

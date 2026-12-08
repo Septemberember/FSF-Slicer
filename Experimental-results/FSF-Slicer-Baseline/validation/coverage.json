@@ -1,0 +1,79 @@
+{
+  "FSF": {
+    "tasks": 941,
+    "programs": 301,
+    "families": 79,
+    "generation_status": {
+      "ok": 655,
+      "exception_only_output": 76,
+      "compile_error": 79,
+      "author_validation_rejected": 84,
+      "output_mapping_error": 15,
+      "fsf_input_invalid": 7,
+      "fsf_syntax_error": 22,
+      "source_unusable": 3
+    },
+    "behavior_status": {
+      "finite_match": 652,
+      "unknown": 257,
+      "mismatch": 3,
+      "not_evaluated": 29
+    },
+    "generated_and_compiled": 655,
+    "finite_match": 652,
+    "finite_match_with_holdout": 586,
+    "mean_ratios": {
+      "loc": 0.7353942893242047,
+      "executable_statements": 0.7246041469067489,
+      "cyclomatic_complexity": 0.6465757906215921
+    }
+  },
+  "Slicer4J": {
+    "tasks": 941,
+    "programs": 301,
+    "families": 79,
+    "generation_status": {
+      "ok": 855,
+      "projection_failed": 54,
+      "no_usable_input": 29,
+      "source_unavailable": 3
+    },
+    "behavior_status": {
+      "finite_match": 816,
+      "unknown": 62,
+      "mismatch": 34,
+      "not_evaluated": 29
+    },
+    "generated_and_compiled": 855,
+    "finite_match": 816,
+    "finite_match_with_holdout": 718,
+    "mean_ratios": {
+      "loc": 0.8120002332320434,
+      "executable_statements": 0.7259568018630619,
+      "cyclomatic_complexity": 0.8038178780284043
+    }
+  },
+  "JavaSlicer": {
+    "tasks": 941,
+    "programs": 301,
+    "families": 79,
+    "generation_status": {
+      "ok": 938,
+      "source_parse_error": 3
+    },
+    "behavior_status": {
+      "finite_match": 884,
+      "mismatch": 25,
+      "not_evaluated": 29,
+      "unknown": 3
+    },
+    "generated_and_compiled": 938,
+    "finite_match": 884,
+    "finite_match_with_holdout": 780,
+    "mean_ratios": {
+      "loc": 0.9749278955941674,
+      "executable_statements": 0.9653960883528275,
+      "cyclomatic_complexity": 0.9826987511422479
+    }
+  }
+}

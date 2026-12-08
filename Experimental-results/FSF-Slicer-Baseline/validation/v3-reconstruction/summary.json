@@ -1,0 +1,16 @@
+{
+  "scope": "Available archived source projection and compilation records for Slicer4J",
+  "runtime": "openjdk version \"26\" 2026-03-17\nOpenJDK Runtime Environment (build 26+35-2893)\nOpenJDK 64-Bit Server VM (build 26+35-2893, mixed mode, sharing)",
+  "compiler": "javac 26",
+  "jsysdg_jar_sha256": "7aa0a2246a20c6304e934790a6f912d8204e792c50b90fe8bcb2d1cfdd93fa48",
+  "projection_version": "9e32aec72b514fbf01da9cfcf6221b6b2cc1e4aef5ce2c150d16871922741f19",
+  "distinct_projection_jobs": 475,
+  "projection_status": {
+    "compiled": 475
+  },
+  "tasks": 570,
+  "task_configurations": 570,
+  "check_status": {
+    "byte_match": 570
+  }
+}

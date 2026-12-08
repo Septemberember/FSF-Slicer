@@ -1,0 +1,5 @@
+# Slicer4J Baseline Summary
+
+This package documents the RQ1 comparison of Slicer4J with executable source reconstruction and the archived FSF slicer, as reported in Table 2 of the revised manuscript. Slicer4J computes dynamic backward slices from recorded training executions whose inputs satisfy the scenario predicate. The Java source adapter reconstructs executable slices from the lines selected by Slicer4J. The comparison covers **740 matched scenarios** from **250 Java source files** spanning **56 program families**.
+
+Across these scenarios, the Slicer4J slices retained an average of 70.09% of the original lines of code, 67.59% of the executable statements, and 61.00% of the cyclomatic complexity. The archived FSF slices retained 60.79%, 53.19%, and 54.19%, respectively. FSF retained a smaller share of the original lines of code, executable statements, and cyclomatic complexity on average.

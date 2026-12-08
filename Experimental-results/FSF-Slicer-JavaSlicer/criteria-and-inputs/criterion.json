@@ -1,0 +1,24 @@
+{
+  "tool": "JSysDG JavaSlicer",
+  "release": "1.3.1",
+  "upstream_binary": "https://github.com/mistupv/JavaSlicer/releases/download/1.3.1/sdg-cli.jar",
+  "packaged_binary": "upstream/releases/1.3.1/sdg-cli.jar",
+  "binary_sha256": "7aa0a2246a20c6304e934790a6f912d8204e792c50b90fe8bcb2d1cfdd93fa48",
+  "scope": "941 archived JavaSlicer scenario attempts",
+  "criterion": "Static backward slice from all return observations in the target method; union of the resulting source elements",
+  "configuration_inputs": {
+    "JavaSlicer": "Frozen filename-normalized original program"
+  },
+  "frozen_vectors": {
+    "file": "criteria-and-inputs/frozen-validation-inputs.jsonl",
+    "role": "Shared training and held-out inputs used for finite JVM comparison of original and slice"
+  },
+  "upstream_release": "https://github.com/mistupv/JavaSlicer/releases/tag/1.3.1",
+  "upstream_release_tag_commit": "baae107dd571f5b9bb936b9a6920b974a9220a83",
+  "archived_source_checkout": {
+    "revision": "8ecbf79b6fa5d8f662f9115b5752f0996143b623",
+    "url": "https://github.com/mistupv/JavaSlicer/tree/8ecbf79b6fa5d8f662f9115b5752f0996143b623",
+    "role": "Separate checkout listed in the historical software archive. Static replay runs the byte-verified bundled release JAR."
+  },
+  "configuration_input_index": "archives/javaslicer-historical-evidence.zip#task-index.jsonl"
+}

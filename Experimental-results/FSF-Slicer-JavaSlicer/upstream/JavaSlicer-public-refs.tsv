@@ -1,0 +1,18 @@
+ref: refs/heads/develop	HEAD
+8ecbf79b6fa5d8f662f9115b5752f0996143b623	HEAD
+3c771a29726558afbab037a343c3751c3befb1dc	refs/heads/TAPAS-2020
+df09b4eb376bacab9a05c62ceda552831e77c8ef	refs/heads/anonymous-classes
+7211eacc0731c1e8cdb7fe9148b54a2e7ca6f1dd	refs/heads/dependabot/maven/javaparser-symbol-solver-core/com.google.guava-guava-32.0.0-jre
+8ecbf79b6fa5d8f662f9115b5752f0996143b623	refs/heads/develop
+bf8850ab91d54a4cf1cfa1ed247e542d3f2f3779	refs/heads/sergio-pdg
+bad970269558e6f58805ce2679b875d8a589f011	refs/heads/testA
+125aaaa26b07212f3ae87ccf91e5a52d6414af9a	refs/heads/tests-sergio
+fd5c2213edf756471b68c3bf55a4d218b79d3cb5	refs/tags/1.0.5
+21944ff0323cda244effe8c49c2489940454c883	refs/tags/1.2.4
+4375440428a9d47a78c2f4011c0b35a4b1520e2f	refs/tags/1.2.5
+d385e9545e6ff505e5cbf7c6707bf5331113ba64	refs/tags/1.3.0
+d4ad3a67d479d8db4ef42277dac7b1df8c33207d	refs/tags/1.3.0^{}
+f54aaa2484af02025c2d5135d66507c5e3430586	refs/tags/1.3.1
+baae107dd571f5b9bb936b9a6920b974a9220a83	refs/tags/1.3.1^{}
+9ba011a1bf83315141b4cc7ca6593e6228ef52c9	refs/tags/experiments-short-prole21
+41ac79c26f2b7d453fb05665b81b98b43d23e693	refs/tags/tfm

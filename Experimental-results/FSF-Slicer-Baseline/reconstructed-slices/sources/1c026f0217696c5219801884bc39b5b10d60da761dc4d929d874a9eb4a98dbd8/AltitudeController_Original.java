@@ -1,0 +1,14 @@
+public class AltitudeController_Original {
+
+    public static int altitudeController(int currentHeight, int targetHeight) {
+        int error = targetHeight - currentHeight;
+        int absError = 0;
+        absError = error < 0 ? -error : error;
+        int controlSignal = 0;
+        if (absError > 30) {
+        } else if (absError > 20) {
+            controlSignal = error > 0 ? 3 : -3;
+        }
+        return controlSignal;
+    }
+}

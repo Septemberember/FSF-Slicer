@@ -1,0 +1,315 @@
+{
+  "binaries_checked_against_archived_provenance": 61,
+  "java_runtime_for_native_slicer4j_and_jvm_validation": "Zulu OpenJDK 8u504 arm64",
+  "java_version_for_fresh_projection": "OpenJDK 26",
+  "native_slicer4j_revision": "68f415a3d5cf8731dc2e43a83ffe14af376c887a",
+  "java_slicer_revision": "8ecbf79b6fa5d8f662f9115b5752f0996143b623",
+  "archived_fsf_revision": "5787bbd0adba5e014d0e68ea1e18b572aab41a6c",
+  "binaries": [
+    {
+      "path_under_toolchain_root": "baseline-javaslicer/sdg-cli-1.3.1.jar",
+      "sha256": "7aa0a2246a20c6304e934790a6f912d8204e792c50b90fe8bcb2d1cfdd93fa48",
+      "bytes": 8779333
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/slicer4j-jar-with-dependencies.jar",
+      "sha256": "4c091e20f4cf87057b329a9b032513e4f08103b9930bb4764ed913abc08cf5dd",
+      "bytes": 29320078
+    },
+    {
+      "path_under_toolchain_root": "baseline-dynamic-core/DynamicSlicingLoggingClasses/DynamicSlicingLogger.jar",
+      "sha256": "e97ab2a5b77bc16183a5cc2abbcbd4815f25e68a0720b98f8310bf9d8ae35572",
+      "bytes": 4037
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/FastInfoset-1.2.15.jar",
+      "sha256": "785861db11ca1bd0d1956682b974ad73eb19cd3e01a4b3fa82d62eca97210aec",
+      "bytes": 311876
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/apiguardian-api-1.1.0.jar",
+      "sha256": "a9aae9ff8ae3e17a2a18f79175e82b16267c246fbbd3ca9dfbbb290b08dcfdd4",
+      "bytes": 2387
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/asm-9.2.jar",
+      "sha256": "b9d4fe4d71938df38839f0eca42aaaa64cf8b313d678da036f0cb3ca199b47f5",
+      "bytes": 122004
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/asm-analysis-9.2.jar",
+      "sha256": "878fbe521731c072d14d2d65b983b1beae6ad06fda0007b6a8bae81f73f433c4",
+      "bytes": 34257
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/asm-commons-9.2.jar",
+      "sha256": "be4ce53138a238bb522cd781cf91f3ba5ce2f6ca93ec62d46a162a127225e0a6",
+      "bytes": 72642
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/asm-tree-9.2.jar",
+      "sha256": "aabf9bd23091a4ebfc109c1f3ee7cf3e4b89f6ba2d3f51c5243f16b3cffae011",
+      "bytes": 52660
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/asm-util-9.2.jar",
+      "sha256": "ff5b3cd331ae8a9a804768280da98f50f424fef23dd3c788bb320e08c94ee598",
+      "bytes": 84854
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/axml-2.1.2.jar",
+      "sha256": "4ac27158587a293e1a0e8f4ca86a2356790bef190c192ad9254cff87b90a1cca",
+      "bytes": 49521
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/checker-qual-3.12.0.jar",
+      "sha256": "ff10785ac2a357ec5de9c293cb982a2cbb605c0309ea4cc1cb9b9bc6dbe7f3cb",
+      "bytes": 208835
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/commons-cli-1.4.jar",
+      "sha256": "fd3c7c9545a9cdb2051d1f9155c4f76b1e4ac5a57304404a6eedb578ffba7328",
+      "bytes": 53820
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/commons-exec-1.3.jar",
+      "sha256": "cb49812dc1bfb0ea4f20f398bcae1a88c6406e213e67f7524fb10d4f8ad9347b",
+      "bytes": 54423
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/commons-io-2.7.jar",
+      "sha256": "4547858fff38bbf15262d520685b184a3dce96897bc1844871f055b96e8f6e95",
+      "bytes": 276413
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/commons-lang3-3.12.0.jar",
+      "sha256": "d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e",
+      "bytes": 587402
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/commons-text-1.10.0.jar",
+      "sha256": "770cd903fa7b604d1f7ef7ba17f84108667294b2b478be8ed1af3bffb4ae0018",
+      "bytes": 238400
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/dexlib2-2.5.2.jar",
+      "sha256": "5a5c8982d8bd7d6e3bb1a0713049e3c78b719ec32b20f6b619885cec30a0dd61",
+      "bytes": 1103473
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/error_prone_annotations-2.7.1.jar",
+      "sha256": "cd5257c08a246cf8628817ae71cb822be192ef91f6881ca4a3fcff4f1de1cff3",
+      "bytes": 14835
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/failureaccess-1.0.1.jar",
+      "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26",
+      "bytes": 4617
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/functionaljava-4.2.jar",
+      "sha256": "d8cfc6ed3071e818d1273c1b243edb4c96c0e10eacf6bed80724aa2987ebdcc5",
+      "bytes": 1831855
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/graphviz-java-0.18.1.jar",
+      "sha256": "cbface357ab9c27cc8926ae8653de48a0880ca5d3532b53a06c0dec2f6e02921",
+      "bytes": 272119
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/guava-31.0.1-jre.jar",
+      "sha256": "d5be94d65e87bd219fb3193ad1517baa55a3b88fc91d21cf735826ab5af087b9",
+      "bytes": 2974216
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/hamcrest-core-1.3.jar",
+      "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+      "bytes": 45024
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/heros-1.2.1.jar",
+      "sha256": "c506f36d2633df4dd3ac9f4ba5038565b8f238de7b017a4df8d6694e37330bb3",
+      "bytes": 190647
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/istack-commons-runtime-3.0.7.jar",
+      "sha256": "6443e10ba2e259fb821d9b6becf10db5316285fc30c53cec9d7b19a3877e7fdf",
+      "bytes": 25523
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/j2objc-annotations-1.3.jar",
+      "sha256": "21af30c92267bd6122c0e0b4d20cccb6641a37eaf956c6540ec471d584e64a7b",
+      "bytes": 8781
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/j2v8_macosx_x86_64-4.6.0.jar",
+      "sha256": "832e5fc5fcce69e2b30e8dfaa767ac7ff7b019239beaf97214e0ebf68bff9b2e",
+      "bytes": 5542883
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jasmin-3.0.3.jar",
+      "sha256": "6d798530341838c4eef3ecec8683e3471ca75ac5b075151cf7b49b0dd252211f",
+      "bytes": 331400
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/java-hamcrest-2.0.0.0.jar",
+      "sha256": "09bc7044d57a497846e2480250e7a72ff3ae58efefc8c3a9ceecd0f4e092851c",
+      "bytes": 112929
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/java_cup-0.9.2.jar",
+      "sha256": "95cfda98408e5ab502754b5795a5ba628804f445f304d934fa6dd77626ae79b6",
+      "bytes": 122622
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/javax.activation-api-1.2.0.jar",
+      "sha256": "43fdef0b5b6ceb31b0424b208b930c74ab58fac2ceeb7b3f6fd3aeb8b5ca4393",
+      "bytes": 56674
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/javax.annotation-api-1.3.2.jar",
+      "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+      "bytes": 26586
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jaxb-api-2.4.0-b180725.0427.jar",
+      "sha256": "59ed20be31b88bb8a16ca760ab50082665a680380cbb4bbcf366eeef7f6b39a1",
+      "bytes": 128036
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jaxb-runtime-2.4.0-b180830.0438.jar",
+      "sha256": "dec58bd4828227afffe5cdec56ce3b668a8e0ff7c4217999598eec68a8665ae2",
+      "bytes": 1093474
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jcl-over-slf4j-1.7.30.jar",
+      "sha256": "71e9ee37b9e4eb7802a2acc5f41728a4cf3915e7483d798db3b4ff2ec8847c50",
+      "bytes": 16537
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jgrapht-core-1.2.0.jar",
+      "sha256": "1f428a197bb9fdd47cd1734a15ba54fa6e41e46b044d1b367549eca20a314a45",
+      "bytes": 725910
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/json-20220320.jar",
+      "sha256": "1edf7fcea79a16b8dfdd3bc988ddec7f8908b1f7762fdf00d39acb037542747a",
+      "bytes": 70939
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/json-simple-1.1.1.jar",
+      "sha256": "4e69696892b88b41c55d49ab2fdcc21eead92bf54acc588c0050596c3b75199c",
+      "bytes": 23931
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jsr305-3.0.2.jar",
+      "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+      "bytes": 19936
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/jul-to-slf4j-1.7.30.jar",
+      "sha256": "bbcbfdaa72572255c4f85207a9bfdb24358dc993e41252331bd4d0913e4988b9",
+      "bytes": 4592
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/junit-4.10.jar",
+      "sha256": "36a747ca1e0b86f6ea88055b8723bb87030d627766da6288bf077afdeeb0f75a",
+      "bytes": 253160
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/junit-jupiter-api-5.7.2.jar",
+      "sha256": "bc98326ecbc501e1860a2bc9780aebe5777bd29cf00059f88c2a56f48fbc9ce6",
+      "bytes": 175588
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/junit-jupiter-engine-5.7.2.jar",
+      "sha256": "8a35afb26cd5e8393cb763ff13d26a52a507a35c5b2d7650d42024a7226b80db",
+      "bytes": 212870
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/junit-platform-commons-1.7.2.jar",
+      "sha256": "738d0df021a0611fff5d277634e890cc91858fa72227cf0bcf36232a7caf014c",
+      "bytes": 100008
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/junit-platform-engine-1.7.2.jar",
+      "sha256": "abebbfa420fa8ffdc51083c06807e8692dd9bf8c52455dcdb72474ab90425573",
+      "bytes": 181408
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+      "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+      "bytes": 2199
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/nashorn-promise-0.1.1.jar",
+      "sha256": "1d2d9df4c0450d4fb1ef6dbe8c1d850b7a9a6c92eb6d817b62e4429ea8de4dfe",
+      "bytes": 2357
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/opentest4j-1.2.0.jar",
+      "sha256": "58812de60898d976fb81ef3b62da05c6604c18fd4a249f5044282479fc286af2",
+      "bytes": 7653
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/polyglot-2006.jar",
+      "sha256": "d145d53b44264b24b588f649e6c95a6d8934079ba491146e4289f4ac1a631773",
+      "bytes": 865136
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/slf4j-api-1.7.30.jar",
+      "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
+      "bytes": 41472
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/slf4j-simple-1.7.5.jar",
+      "sha256": "6d06eedca4768119b2c6ac5adf97e7b5ad57a03d6578d69e734fa083c957dc06",
+      "bytes": 10680
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/slicer.dynamic-1.0.0.jar",
+      "sha256": "abbba354b4b39bcaf7431fa9ba73a1e97e0b4c270bfad2256ede9474b93042c1",
+      "bytes": 157377
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/soot-4.3.0.jar",
+      "sha256": "ee7a4b8bbc41b4c09a11b51b61500208cb424eb4ba0b736ce083c00dec57dd5c",
+      "bytes": 6474629
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/soot-infoflow-2.10.0.jar",
+      "sha256": "5a726eae2793b53265f7e15fbc3a0be7d1ca386e61fb7141edec4fd461480808",
+      "bytes": 614382
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/stax-ex-1.8.jar",
+      "sha256": "95b05d9590af4154c6513b9c5dc1fb2e55b539972ba0a9ef28e9a0c01d83ad77",
+      "bytes": 36073
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/svgSalamander-1.1.3.jar",
+      "sha256": "ad12ea694ebec5b50b10322e72b7e2cfb6d1689f5ba0bcd58b08f02c1f50c765",
+      "bytes": 301196
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/trove4j-3.0.3.jar",
+      "sha256": "3c8616203d61a12a7e3487e8b34f3c198c2b5ba9e90da0c7ea32d99cd4958012",
+      "bytes": 2523218
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/txw2-2.4.0-b180830.0438.jar",
+      "sha256": "def433e60b3e1fb84950ea57e09ba1664aabc017ffa67c2a4ff7a0557753ba01",
+      "bytes": 70322
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/viz.js-graphviz-java-2.1.3.jar",
+      "sha256": "6c1cd06d74fb155b9f9c08e7ab2b0e50509ddad4311ce9a04958bd7a7ba7162c",
+      "bytes": 1069003
+    },
+    {
+      "path_under_toolchain_root": "baseline-slicer4j/Slicer4J/target/lib/xmlpull-1.1.3.4d_b4_min.jar",
+      "sha256": "b09c1108a561b4fa92afb105c49f66554b744b0f821c1ac9b92f9fb7c3acb17d",
+      "bytes": 24544
+    }
+  ]
+}

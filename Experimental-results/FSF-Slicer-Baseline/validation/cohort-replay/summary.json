@@ -1,0 +1,27 @@
+{
+  "scope": "Available archived JVM replay records for the FSF, Slicer4J, and JavaSlicer configurations",
+  "runtime": "openjdk version \"1.8.0_504\"\nOpenJDK Runtime Environment (Zulu 8.96.0.205-CA-macos-aarch64) (build 1.8.0_504-b01)\nOpenJDK 64-Bit Server VM (Zulu 8.96.0.205-CA-macos-aarch64) (build 25.504-b01, mixed mode)",
+  "compiler": "javac 1.8.0_504",
+  "observer_sha256": "1e6a447dfefaddd917d4ecf65160e8ba9eaedfdf98f71fba3446be5d15c1119d",
+  "tasks": 570,
+  "programs": 250,
+  "method_attempts": 1710,
+  "check_status": {
+    "matched": 1710
+  },
+  "distinct_compilations": 968,
+  "compile_status": {
+    "ok": 968
+  },
+  "distinct_jvm_invocations": 1534,
+  "jvm_status": {
+    "ok": 1534
+  },
+  "observation_fields": [
+    "ordered_input_index",
+    "value_or_exception_kind",
+    "java_type",
+    "value"
+  ],
+  "replay_preserves_training_and_holdout_partitions": true
+}

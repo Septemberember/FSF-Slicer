@@ -1,0 +1,31 @@
+{
+  "scope": "Historical JavaSlicer static rerun records",
+  "criterion": "Union of native FileLineSlicingCriterion nodes at every return of the uniquely identified method, with no throw criterion.",
+  "deduplication": "One native invocation per exact input SHA-256, Java filename and target method. Every task and method retains its individual reference comparison.",
+  "runtime": [
+    "openjdk version \"26\" 2026-03-17",
+    "OpenJDK Runtime Environment (build 26+35-2893)",
+    "OpenJDK 64-Bit Server VM (build 26+35-2893, mixed mode, sharing)"
+  ],
+  "compiler": "javac 26",
+  "compile_target": 8,
+  "jsysdg_jar_sha256": "7aa0a2246a20c6304e934790a6f912d8204e792c50b90fe8bcb2d1cfdd93fa48",
+  "adapter_sha256": {
+    "FullSourceTools.java": "2b20dc3f2c7ca031eac6dbb30fb0b6cd4070daf9cdf46be3494be9fdb244932b",
+    "CanonicalSource.java": "5cf17d741be43e8f8cd654c8084f610d905289332e1f56e7093c38931b4f70d6"
+  },
+  "fresh_artifacts_archive": "fresh-generation-artifacts.zip",
+  "task_results_file": "task-results.jsonl",
+  "distinct_native_invocations": 298,
+  "counts": {
+    "all": {
+      "JavaSlicer": {
+        "pairs": 941,
+        "byte_match": 938,
+        "both_unavailable": 3,
+        "compile_ok": 938,
+        "compile_not_run": 3
+      }
+    }
+  }
+}

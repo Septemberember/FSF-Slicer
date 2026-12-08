@@ -1,0 +1,14 @@
+import java.util.Scanner;
+
+public class Classic {
+
+    public static void main(String[] args) {
+        int sum = 0;
+        int w = 7;
+        int N = 10;
+        for (int i = 1; i < N; i++) {
+            sum = sum + i + w;
+        }
+        System.out.println(sum);
+    }
+}

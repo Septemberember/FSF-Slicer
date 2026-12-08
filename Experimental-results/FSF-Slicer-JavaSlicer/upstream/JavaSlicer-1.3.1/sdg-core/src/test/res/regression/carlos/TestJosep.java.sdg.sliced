@@ -1,0 +1,14 @@
+public class TestJosep {
+
+    public static void main(int y) {
+        int z = 0;
+        switch(z) {
+            case 1:
+                x--;
+                break;
+            case 2:
+                x++;
+        }
+        log(x);
+    }
+}

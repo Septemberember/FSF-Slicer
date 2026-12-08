@@ -1,0 +1,10 @@
+public class LeapYear_Mutant4 {
+
+    public static boolean isLeapYear(int year) {
+        boolean leap = false;
+        if (year % 4 == 0) {
+        } else
+            leap = false;
+        return leap;
+    }
+}

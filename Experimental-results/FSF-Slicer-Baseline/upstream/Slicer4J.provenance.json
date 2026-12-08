@@ -1,0 +1,42 @@
+{
+  "author_repository": "https://github.com/resess/Slicer4J",
+  "author_commit": "https://github.com/resess/Slicer4J/commit/68f415a3d5cf8731dc2e43a83ffe14af376c887a",
+  "commit": "68f415a3d5cf8731dc2e43a83ffe14af376c887a",
+  "git_tree": "797d57abd80ac356751f6774d651f6f48f2ee329",
+  "checked_out_files_verified_against_git_blobs": 1976,
+  "upstream_branch_refs": {
+    "origin/dev": "2d10d35f534187edaf4d709b8899dec260d81089",
+    "origin/main": "68f415a3d5cf8731dc2e43a83ffe14af376c887a",
+    "origin/memory-opt": "d2282907d58ede06cdfa7fd41d0dfe6478cb3fff"
+  },
+  "total_commits": 106,
+  "older_blobs_missing_locally": 3,
+  "older_unbundled_objects": [
+    {
+      "sha1": "343671df3ca5866d749e2b47e0d00ccc626c9b12",
+      "last_path": "Slicer4J/libs/soot-infoflow-trunk.jar"
+    },
+    {
+      "sha1": "92da08645dffcc0d41baa8507d4902d60c8b7825",
+      "last_path": "Slicer4J/libs/latest-soot-infoflow-trunk-jar-with-dependencies.jar"
+    },
+    {
+      "sha1": "acf7c79d738621039bc84073daf40e5b2c89a0d1",
+      "last_path": "Slicer4J/libs/soot-infoflow-android-trunk-jar-with-dependencies.jar"
+    }
+  ],
+  "history": "All public branch references and commit history are stored locally. When older file blobs are absent, Git can fetch them from the configured upstream remote on demand.",
+  "benchmark_gitlinks": {
+    "benchmarks/defects37/bug": "0f2e147f892843c564c5f0fbf469278f1c17bcc4",
+    "benchmarks/inpress-case8/bug": "cedd27a051a27ab11302586e7110501a7afa367e"
+  },
+  "benchmark_gitlink_scope": "The original project has no .gitmodules mapping for these entries. Their references remain intact. Independently tracked upstream benchmark JARs and other benchmark files are included.",
+  "authors_release_page": "https://github.com/resess/Slicer4J/releases",
+  "public_github_release_assets": [],
+  "github_release_status": "The author repository has no GitHub Releases or tags. Repository-tracked author files, including bundled benchmark JARs and configuration, are preserved.",
+  "original_build_configuration": "Slicer4J/Slicer4J/pom.xml",
+  "original_build_guide": "Slicer4J/README.md",
+  "git_fsck": "pass",
+  "tracked_working_tree": "clean",
+  "source": "Independent checkout of the byte-verified official commit. The experiment cache supplied identical Git objects and the original GitHub remote supplied branch and history data."
+}
