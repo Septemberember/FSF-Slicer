@@ -1,0 +1,4 @@
+{
+  "independent_jvm_verification": "We independently tested and verified 62 programs across 159 scenarios using the JVM.",
+  "agreement_with_existing_tbfv": "In all 148 scenarios with conclusive TBFV verdicts, the JVM results exactly matched the existing soundness and completeness verdicts for both the original and sliced programs."
+}
