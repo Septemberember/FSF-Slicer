@@ -1,5 +1,7 @@
-# Slicer4J Baseline Summary
+# Slicer4J baseline
 
-This package documents the RQ1 comparison of Slicer4J with executable source reconstruction and the archived FSF slicer, as reported in Table 2 of the revised manuscript. Slicer4J computes dynamic backward slices from recorded training executions whose inputs satisfy the scenario predicate. The Java source adapter reconstructs executable slices from the lines selected by Slicer4J. The comparison covers **740 matched scenarios** from **250 Java source files** spanning **56 program families**.
+Slicer4J computes dynamic backward slices from training executions that satisfy the scenario predicate. The Java adapter reconstructs executable source from the selected lines.
 
-Across these scenarios, the Slicer4J slices retained an average of 70.09% of the original lines of code, 67.59% of the executable statements, and 61.00% of the cyclomatic complexity. The archived FSF slices retained 60.79%, 53.19%, and 54.19%, respectively. FSF retained a smaller share of the original lines of code, executable statements, and cyclomatic complexity on average.
+The [reconstruction records](validation/v3-reconstruction/task_checks.jsonl) contain 570 byte matches. For the same 570 tasks, the [JVM replay](validation/cohort-replay/paired_checks.jsonl) compares FSF, Slicer4J and JavaSlicer with their original programs on training and held-out inputs. These tasks span 250 programs in 56 families.
+
+The 740-task averages in Table 2 have a different denominator. Run [verify_baselines.py](../verify_baselines.py) with Python 3.12 to verify the archived files and recorded JVM observations.

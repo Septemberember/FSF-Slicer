@@ -1,0 +1,725 @@
+{
+  "records_sha256": "a7f9c6647a114526b14b93672b623809bb3f8f8a873855617f0866d34536334f",
+  "version": "2.2.0.dev5",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-26.3.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu_count": 18,
+    "z3": "4.12.2",
+    "javac": "javac 26"
+  },
+  "repeats": 10,
+  "measurement_status": {
+    "completed": 642
+  },
+  "groups": {
+    "overall": {
+      "programs": 250,
+      "scenarios": 740,
+      "build": {
+        "compiled": 642,
+        "unavailable": 73,
+        "empty_domain": 25
+      },
+      "paired_runs": 6420,
+      "fully_timed_programs": 231,
+      "fully_timed_scenarios": 642,
+      "size": {
+        "loc_ratio": {
+          "tasks": 642,
+          "ratio": 0.59079346
+        },
+        "executable_statements_ratio": {
+          "tasks": 642,
+          "ratio": 0.5135666
+        },
+        "cyclomatic_complexity_ratio": {
+          "tasks": 642,
+          "ratio": 0.49979366
+        }
+      },
+      "timing": {
+        "independent_construction_and_verification": {
+          "paired_tasks": 642,
+          "ratio_tasks": 642,
+          "ratio": 0.81222032,
+          "original_ms": 243.2112827,
+          "slice_ms": 234.20836469,
+          "saving_ms": 9.00291802,
+          "original_pooled_sd_ms": 331.69166647,
+          "slice_pooled_sd_ms": 295.79251145
+        },
+        "dynamic_execution": {
+          "paired_tasks": 642,
+          "ratio_tasks": 640,
+          "ratio": 0.52806251,
+          "original_ms": 3.93916848,
+          "slice_ms": 3.3419694,
+          "saving_ms": 0.59719909,
+          "original_pooled_sd_ms": 1.62680735,
+          "slice_pooled_sd_ms": 1.77183441
+        },
+        "path_derivation": {
+          "paired_tasks": 642,
+          "ratio_tasks": 640,
+          "ratio": 0.47477783,
+          "original_ms": 21.2368344,
+          "slice_ms": 17.49298724,
+          "saving_ms": 3.74384715,
+          "original_pooled_sd_ms": 8.28041129,
+          "slice_pooled_sd_ms": 8.42257105
+        },
+        "smt_solving": {
+          "paired_tasks": 642,
+          "ratio_tasks": 596,
+          "ratio": 0.4896495,
+          "original_ms": 206.08883292,
+          "slice_ms": 200.97424043,
+          "saving_ms": 5.11459249,
+          "original_pooled_sd_ms": 329.74478625,
+          "slice_pooled_sd_ms": 294.33748931
+        }
+      },
+      "faster_scenarios": 435,
+      "time_ratio_program_bootstrap": {
+        "mean": 0.81222032,
+        "ci95": [
+          0.75253367,
+          0.869832
+        ],
+        "programs": 231
+      },
+      "saving_ms_program_bootstrap": {
+        "mean": 9.00291802,
+        "ci95": [
+          -5.41543604,
+          22.80846632
+        ],
+        "programs": 231
+      },
+      "first_pair_matches_over_inventory": 0.83783784,
+      "stable_matches_over_inventory": 0.82837838,
+      "first_pair_scenarios": 642,
+      "first_pair": {
+        "both_definite": 620,
+        "both_inconclusive": 19,
+        "only_original_definite": 1,
+        "only_slice_definite": 2,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 620,
+        "completeness_matches": 620,
+        "both_match": 620,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.96573209
+      },
+      "all_repetitions": {
+        "both_definite": 613,
+        "both_inconclusive": 16,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 13,
+        "missing_repetitions": 0,
+        "soundness_matches": 613,
+        "completeness_matches": 613,
+        "both_match": 613,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.95482866
+      }
+    },
+    "Branched": {
+      "programs": 100,
+      "scenarios": 339,
+      "build": {
+        "compiled": 303,
+        "unavailable": 28,
+        "empty_domain": 8
+      },
+      "paired_runs": 3030,
+      "fully_timed_programs": 94,
+      "fully_timed_scenarios": 303,
+      "size": {
+        "loc_ratio": {
+          "tasks": 303,
+          "ratio": 0.43497508
+        },
+        "executable_statements_ratio": {
+          "tasks": 303,
+          "ratio": 0.33230549
+        },
+        "cyclomatic_complexity_ratio": {
+          "tasks": 303,
+          "ratio": 0.31864115
+        }
+      },
+      "timing": {
+        "independent_construction_and_verification": {
+          "paired_tasks": 303,
+          "ratio_tasks": 303,
+          "ratio": 0.69630644,
+          "original_ms": 280.80191479,
+          "slice_ms": 285.79333045,
+          "saving_ms": -4.99141566,
+          "original_pooled_sd_ms": 410.69149697,
+          "slice_pooled_sd_ms": 410.69267576
+        },
+        "dynamic_execution": {
+          "paired_tasks": 303,
+          "ratio_tasks": 303,
+          "ratio": 0.39712289,
+          "original_ms": 0.17833536,
+          "slice_ms": 0.09879137,
+          "saving_ms": 0.07954399,
+          "original_pooled_sd_ms": 0.0644846,
+          "slice_pooled_sd_ms": 0.03783003
+        },
+        "path_derivation": {
+          "paired_tasks": 303,
+          "ratio_tasks": 303,
+          "ratio": 0.33258773,
+          "original_ms": 1.75289106,
+          "slice_ms": 1.11048645,
+          "saving_ms": 0.64240462,
+          "original_pooled_sd_ms": 0.42902472,
+          "slice_pooled_sd_ms": 0.67516137
+        },
+        "smt_solving": {
+          "paired_tasks": 303,
+          "ratio_tasks": 303,
+          "ratio": 0.38715539,
+          "original_ms": 273.15050396,
+          "slice_ms": 277.06047676,
+          "saving_ms": -3.9099728,
+          "original_pooled_sd_ms": 410.41655662,
+          "slice_pooled_sd_ms": 410.64736719
+        }
+      },
+      "faster_scenarios": 235,
+      "time_ratio_program_bootstrap": {
+        "mean": 0.69630644,
+        "ci95": [
+          0.6147498,
+          0.77919593
+        ],
+        "programs": 94
+      },
+      "saving_ms_program_bootstrap": {
+        "mean": -4.99141566,
+        "ci95": [
+          -29.58142488,
+          13.65373574
+        ],
+        "programs": 94
+      },
+      "first_pair_matches_over_inventory": 0.88495575,
+      "stable_matches_over_inventory": 0.86430678,
+      "first_pair_scenarios": 303,
+      "first_pair": {
+        "both_definite": 300,
+        "both_inconclusive": 0,
+        "only_original_definite": 1,
+        "only_slice_definite": 2,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 300,
+        "completeness_matches": 300,
+        "both_match": 300,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.99009901
+      },
+      "all_repetitions": {
+        "both_definite": 293,
+        "both_inconclusive": 0,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 10,
+        "missing_repetitions": 0,
+        "soundness_matches": 293,
+        "completeness_matches": 293,
+        "both_match": 293,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.9669967
+      }
+    },
+    "Multi-path-Loop": {
+      "programs": 31,
+      "scenarios": 104,
+      "build": {
+        "empty_domain": 5,
+        "compiled": 89,
+        "unavailable": 10
+      },
+      "paired_runs": 890,
+      "fully_timed_programs": 28,
+      "fully_timed_scenarios": 89,
+      "size": {
+        "loc_ratio": {
+          "tasks": 89,
+          "ratio": 0.55559804
+        },
+        "executable_statements_ratio": {
+          "tasks": 89,
+          "ratio": 0.48758694
+        },
+        "cyclomatic_complexity_ratio": {
+          "tasks": 89,
+          "ratio": 0.49307116
+        }
+      },
+      "timing": {
+        "independent_construction_and_verification": {
+          "paired_tasks": 89,
+          "ratio_tasks": 89,
+          "ratio": 0.93843157,
+          "original_ms": 99.36149099,
+          "slice_ms": 87.35151209,
+          "saving_ms": 12.0099789,
+          "original_pooled_sd_ms": 71.26900969,
+          "slice_pooled_sd_ms": 73.10610198
+        },
+        "dynamic_execution": {
+          "paired_tasks": 89,
+          "ratio_tasks": 89,
+          "ratio": 0.56497088,
+          "original_ms": 6.57207475,
+          "slice_ms": 5.78574991,
+          "saving_ms": 0.78632484,
+          "original_pooled_sd_ms": 3.17912896,
+          "slice_pooled_sd_ms": 3.82915416
+        },
+        "path_derivation": {
+          "paired_tasks": 89,
+          "ratio_tasks": 89,
+          "ratio": 0.55463924,
+          "original_ms": 54.57990632,
+          "slice_ms": 45.97402087,
+          "saving_ms": 8.60588545,
+          "original_pooled_sd_ms": 20.51597125,
+          "slice_pooled_sd_ms": 21.10509875
+        },
+        "smt_solving": {
+          "paired_tasks": 89,
+          "ratio_tasks": 78,
+          "ratio": 0.47681501,
+          "original_ms": 22.34138891,
+          "slice_ms": 19.26704235,
+          "saving_ms": 3.07434656,
+          "original_pooled_sd_ms": 34.2589832,
+          "slice_pooled_sd_ms": 33.79159694
+        }
+      },
+      "faster_scenarios": 44,
+      "time_ratio_program_bootstrap": {
+        "mean": 0.93843157,
+        "ci95": [
+          0.69110298,
+          1.19635615
+        ],
+        "programs": 28
+      },
+      "saving_ms_program_bootstrap": {
+        "mean": 12.0099789,
+        "ci95": [
+          4.80339961,
+          20.33551487
+        ],
+        "programs": 28
+      },
+      "first_pair_matches_over_inventory": 0.82692308,
+      "stable_matches_over_inventory": 0.82692308,
+      "first_pair_scenarios": 89,
+      "first_pair": {
+        "both_definite": 86,
+        "both_inconclusive": 3,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 86,
+        "completeness_matches": 86,
+        "both_match": 86,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.96629213
+      },
+      "all_repetitions": {
+        "both_definite": 86,
+        "both_inconclusive": 3,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 86,
+        "completeness_matches": 86,
+        "both_match": 86,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.96629213
+      }
+    },
+    "Nested-Loop": {
+      "programs": 35,
+      "scenarios": 103,
+      "build": {
+        "compiled": 96,
+        "unavailable": 6,
+        "empty_domain": 1
+      },
+      "paired_runs": 960,
+      "fully_timed_programs": 33,
+      "fully_timed_scenarios": 96,
+      "size": {
+        "loc_ratio": {
+          "tasks": 96,
+          "ratio": 0.57792046
+        },
+        "executable_statements_ratio": {
+          "tasks": 96,
+          "ratio": 0.50961062
+        },
+        "cyclomatic_complexity_ratio": {
+          "tasks": 96,
+          "ratio": 0.39777011
+        }
+      },
+      "timing": {
+        "independent_construction_and_verification": {
+          "paired_tasks": 96,
+          "ratio_tasks": 96,
+          "ratio": 0.87083124,
+          "original_ms": 215.31738581,
+          "slice_ms": 171.45721432,
+          "saving_ms": 43.86017149,
+          "original_pooled_sd_ms": 50.69639388,
+          "slice_pooled_sd_ms": 39.70651553
+        },
+        "dynamic_execution": {
+          "paired_tasks": 96,
+          "ratio_tasks": 96,
+          "ratio": 0.52012372,
+          "original_ms": 17.88426703,
+          "slice_ms": 14.88664061,
+          "saving_ms": 2.99762643,
+          "original_pooled_sd_ms": 2.83947136,
+          "slice_pooled_sd_ms": 2.68136439
+        },
+        "path_derivation": {
+          "paired_tasks": 96,
+          "ratio_tasks": 96,
+          "ratio": 0.47294732,
+          "original_ms": 73.45916796,
+          "slice_ms": 58.59759962,
+          "saving_ms": 14.86156834,
+          "original_pooled_sd_ms": 7.66929748,
+          "slice_pooled_sd_ms": 7.40522582
+        },
+        "smt_solving": {
+          "paired_tasks": 96,
+          "ratio_tasks": 96,
+          "ratio": 0.65933041,
+          "original_ms": 85.66299857,
+          "slice_ms": 63.72705374,
+          "saving_ms": 21.93594483,
+          "original_pooled_sd_ms": 35.3807894,
+          "slice_pooled_sd_ms": 25.82508503
+        }
+      },
+      "faster_scenarios": 64,
+      "time_ratio_program_bootstrap": {
+        "mean": 0.87083124,
+        "ci95": [
+          0.75488379,
+          1.01047688
+        ],
+        "programs": 33
+      },
+      "saving_ms_program_bootstrap": {
+        "mean": 43.86017149,
+        "ci95": [
+          11.80391526,
+          83.32605728
+        ],
+        "programs": 33
+      },
+      "first_pair_matches_over_inventory": 0.81553398,
+      "stable_matches_over_inventory": 0.81553398,
+      "first_pair_scenarios": 96,
+      "first_pair": {
+        "both_definite": 84,
+        "both_inconclusive": 12,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 84,
+        "completeness_matches": 84,
+        "both_match": 84,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.875
+      },
+      "all_repetitions": {
+        "both_definite": 84,
+        "both_inconclusive": 10,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 2,
+        "missing_repetitions": 0,
+        "soundness_matches": 84,
+        "completeness_matches": 84,
+        "both_match": 84,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.875
+      }
+    },
+    "Sequential": {
+      "programs": 63,
+      "scenarios": 137,
+      "build": {
+        "compiled": 127,
+        "empty_domain": 10
+      },
+      "paired_runs": 1270,
+      "fully_timed_programs": 63,
+      "fully_timed_scenarios": 127,
+      "size": {
+        "loc_ratio": {
+          "tasks": 127,
+          "ratio": 0.98818898
+        },
+        "executable_statements_ratio": {
+          "tasks": 127,
+          "ratio": 0.96456693
+        },
+        "cyclomatic_complexity_ratio": {
+          "tasks": 127,
+          "ratio": 1.0
+        }
+      },
+      "timing": {
+        "independent_construction_and_verification": {
+          "paired_tasks": 127,
+          "ratio_tasks": 127,
+          "ratio": 0.92271636,
+          "original_ms": 9.46194509,
+          "slice_ms": 9.07368508,
+          "saving_ms": 0.38826001,
+          "original_pooled_sd_ms": 4.14264001,
+          "slice_pooled_sd_ms": 3.66033455
+        },
+        "dynamic_execution": {
+          "paired_tasks": 127,
+          "ratio_tasks": 127,
+          "ratio": 0.82523494,
+          "original_ms": 0.06465741,
+          "slice_ms": 0.05673666,
+          "saving_ms": 0.00792075,
+          "original_pooled_sd_ms": 0.02690334,
+          "slice_pooled_sd_ms": 0.03207854
+        },
+        "path_derivation": {
+          "paired_tasks": 127,
+          "ratio_tasks": 127,
+          "ratio": 0.75390201,
+          "original_ms": 0.41441196,
+          "slice_ms": 0.35552844,
+          "saving_ms": 0.05888351,
+          "original_pooled_sd_ms": 0.11641894,
+          "slice_pooled_sd_ms": 0.09421654
+        },
+        "smt_solving": {
+          "paired_tasks": 127,
+          "ratio_tasks": 92,
+          "ratio": 0.67838367,
+          "original_ms": 6.12640213,
+          "slice_ms": 5.77468057,
+          "saving_ms": 0.35172156,
+          "original_pooled_sd_ms": 3.80759853,
+          "slice_pooled_sd_ms": 3.36146449
+        }
+      },
+      "faster_scenarios": 78,
+      "time_ratio_program_bootstrap": {
+        "mean": 0.92271636,
+        "ci95": [
+          0.84344271,
+          1.00418293
+        ],
+        "programs": 63
+      },
+      "saving_ms_program_bootstrap": {
+        "mean": 0.38826001,
+        "ci95": [
+          -0.01015147,
+          0.82744052
+        ],
+        "programs": 63
+      },
+      "first_pair_matches_over_inventory": 0.9270073,
+      "stable_matches_over_inventory": 0.9270073,
+      "first_pair_scenarios": 127,
+      "first_pair": {
+        "both_definite": 127,
+        "both_inconclusive": 0,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 127,
+        "completeness_matches": 127,
+        "both_match": 127,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 1.0
+      },
+      "all_repetitions": {
+        "both_definite": 127,
+        "both_inconclusive": 0,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 127,
+        "completeness_matches": 127,
+        "both_match": 127,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 1.0
+      }
+    },
+    "Single-path-Loop": {
+      "programs": 21,
+      "scenarios": 57,
+      "build": {
+        "compiled": 27,
+        "unavailable": 29,
+        "empty_domain": 1
+      },
+      "paired_runs": 270,
+      "fully_timed_programs": 13,
+      "fully_timed_scenarios": 27,
+      "size": {
+        "loc_ratio": {
+          "tasks": 27,
+          "ratio": 0.63197642
+        },
+        "executable_statements_ratio": {
+          "tasks": 27,
+          "ratio": 0.52604938
+        },
+        "cyclomatic_complexity_ratio": {
+          "tasks": 27,
+          "ratio": 0.56481481
+        }
+      },
+      "timing": {
+        "independent_construction_and_verification": {
+          "paired_tasks": 27,
+          "ratio_tasks": 27,
+          "ratio": 0.96886683,
+          "original_ms": 1494.19831681,
+          "slice_ms": 1421.47614256,
+          "saving_ms": 72.72217425,
+          "original_pooled_sd_ms": 835.00297849,
+          "slice_pooled_sd_ms": 405.30631129
+        },
+        "dynamic_execution": {
+          "paired_tasks": 27,
+          "ratio_tasks": 25,
+          "ratio": 0.50450602,
+          "original_ms": 6.1072138,
+          "slice_ms": 6.08725076,
+          "saving_ms": 0.01996304,
+          "original_pooled_sd_ms": 0.94638736,
+          "slice_pooled_sd_ms": 0.85549462
+        },
+        "path_derivation": {
+          "paired_tasks": 27,
+          "ratio_tasks": 25,
+          "ratio": 0.50289349,
+          "original_ms": 42.24442913,
+          "slice_ms": 41.91892161,
+          "saving_ms": 0.32550752,
+          "original_pooled_sd_ms": 5.62495032,
+          "slice_pooled_sd_ms": 4.28957406
+        },
+        "smt_solving": {
+          "paired_tasks": 27,
+          "ratio_tasks": 27,
+          "ratio": 0.43053459,
+          "original_ms": 1427.93864776,
+          "slice_ms": 1352.22924206,
+          "saving_ms": 75.7094057,
+          "original_pooled_sd_ms": 828.68438861,
+          "slice_pooled_sd_ms": 401.710544
+        }
+      },
+      "faster_scenarios": 14,
+      "time_ratio_program_bootstrap": {
+        "mean": 0.96886683,
+        "ci95": [
+          0.81561997,
+          1.12225664
+        ],
+        "programs": 13
+      },
+      "saving_ms_program_bootstrap": {
+        "mean": 72.72217425,
+        "ci95": [
+          -0.90908395,
+          246.38688595
+        ],
+        "programs": 13
+      },
+      "first_pair_matches_over_inventory": 0.40350877,
+      "stable_matches_over_inventory": 0.40350877,
+      "first_pair_scenarios": 27,
+      "first_pair": {
+        "both_definite": 23,
+        "both_inconclusive": 4,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 0,
+        "missing_repetitions": 0,
+        "soundness_matches": 23,
+        "completeness_matches": 23,
+        "both_match": 23,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.85185185
+      },
+      "all_repetitions": {
+        "both_definite": 23,
+        "both_inconclusive": 3,
+        "only_original_definite": 0,
+        "only_slice_definite": 0,
+        "unavailable": 0,
+        "unstable_across_repeats": 1,
+        "missing_repetitions": 0,
+        "soundness_matches": 23,
+        "completeness_matches": 23,
+        "both_match": 23,
+        "soundness_agreement": 1.0,
+        "completeness_agreement": 1.0,
+        "conclusive_preservation": 0.85185185
+      }
+    }
+  }
+}

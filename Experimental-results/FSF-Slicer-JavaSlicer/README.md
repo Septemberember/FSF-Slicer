@@ -1,5 +1,5 @@
-# JavaSlicer Baseline Summary
+# JavaSlicer baseline
 
-This package documents the JavaSlicer 1.3.1 baseline in the manuscript's RQ1 size comparison. JavaSlicer performs static backward slicing from return observations using a system dependence graph. Across **740 matched scenarios** from **250 Java source files** spanning **56 program families**, the slices retained an average of **76.76%** of the original lines of code, **76.02%** of the executable statements, and **68.04%** of the cyclomatic complexity. The archived FSF slices retained **60.79%**, **53.19%**, and **54.19%**, respectively, with lower average retention on all three measures.
+JavaSlicer 1.3.1 computes static backward slices from the return statements of the target method. The [static rerun](validation/static-rerun/task-results.jsonl) lists 941 tasks. It reproduced 938 slices byte for byte and compiled all 938. Three tasks lacked a slice in both runs.
 
-The JavaSlicer rerun covered **941 archived tasks**. It reproduced **938 slices** byte for byte and compiled all 938. The other three tasks had no slice available in either the archive or the rerun. The JVM replay matched the recorded training and held-out observations for all **740 scenarios** in the comparison. 
+The [historical JVM summary](validation/jvm-replay/summary.json) reports 740 tasks. The retained [three-method replay records](../FSF-Slicer-Baseline/validation/cohort-replay/paired_checks.jsonl) support task-level checks for 570. Run [verify_baselines.py](../verify_baselines.py) with Python 3.12 to verify the archived files and recorded JVM observations.

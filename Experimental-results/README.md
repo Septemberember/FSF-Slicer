@@ -11,3 +11,11 @@ The RQ3 workbook corresponds to Table 4 on preservation of verification results.
 The program manifest lists 250 program IDs, their categories, and scenario counts. The task manifest lists 740 tasks, one per program and scenario pair. [Program manifest](program_manifest.csv) · [Task manifest](task_manifest.csv)
 
 Use `task_id` to match records across workbooks and `program_id` to link the two manifests. The combination of `task_id` and `repeat` identifies a single row in RQ2.
+
+## Separate execution records
+
+- [Current tool](Current-tool/) covers 740 build records and 642 scenarios with ten paired runs each.
+- [JVM replay](Independent-JVM-Verification/) covers 159 scenarios using archived 2.0.1 slices.
+- [Baseline checks](verify_baselines.py) cover 570 archived tasks with FSF, Slicer4J and JavaSlicer.
+
+These records have their own task identifiers and input domains. They do not establish a task-by-task link to the workbook rows or independently verify the reported totals for 740 tasks.
