@@ -13,8 +13,13 @@ from .errors import FSFValidationError
 
 SLICING_MODES = ("fsf", "backward")
 SUPPORTED_TYPES = {"byte", "short", "int", "long", "char", "boolean", "bool", "float", "double"}
-TYPE_LIMITS = {"byte": (-128, 127), "short": (-32768, 32767), "char": (0, 65535),
-               "int": (-(2**31), 2**31-1), "long": (-(2**63), 2**63-1)}
+TYPE_LIMITS = {
+    "byte": (-128, 127),
+    "short": (-32768, 32767),
+    "char": (0, 65535),
+    "int": (-(2**31), 2**31 - 1),
+    "long": (-(2**63), 2**63 - 1),
+}
 
 
 class _UniqueLoader(yaml.SafeLoader):
@@ -60,7 +65,10 @@ class VariableSpec:
                 continue
             if type(value) not in (int, float) or not math.isfinite(value):
                 raise FSFValidationError(f"Bounds for {self.name} must be finite numbers.")
-            if self.type in TYPE_LIMITS and (type(value) is not int or not TYPE_LIMITS[self.type][0] <= value <= TYPE_LIMITS[self.type][1]):
+            if self.type in TYPE_LIMITS and (
+                type(value) is not int
+                or not TYPE_LIMITS[self.type][0] <= value <= TYPE_LIMITS[self.type][1]
+            ):
                 raise FSFValidationError(f"Bound for {self.name} is outside the Java {self.type} range.")
             if self.type in {"bool", "boolean"}:
                 raise FSFValidationError(f"Boolean variable {self.name} cannot have numeric bounds.")
@@ -74,7 +82,9 @@ class VariableSpec:
         if isinstance(value, str):
             return cls(name=name, type=value)
         if not isinstance(value, dict) or "type" not in value:
-            raise FSFValidationError(f"Variable '{name}' must be a type string or a mapping with 'type'.")
+            raise FSFValidationError(
+                f"Variable '{name}' must be a type string or a mapping with 'type'."
+            )
         _fields(value, {"type", "min", "max", "source", "name"}, f"variable {name}")
         return cls(
             name=name,
@@ -94,20 +104,33 @@ class FunctionalScenario:
 
     def __post_init__(self):
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", self.id):
-            raise FSFValidationError("Scenario IDs must be portable names of 1-80 letters, digits, '_' or '-'.")
-        if self.id.split('.')[0].upper() in {"CON", "PRN", "AUX", "NUL", *[f"COM{i}" for i in range(1, 10)], *[f"LPT{i}" for i in range(1, 10)]}:
+            raise FSFValidationError(
+                "Scenario IDs must be portable names of 1-80 letters, digits, '_' or '-'."
+            )
+        if self.id.split(".")[0].upper() in {
+            "CON",
+            "PRN",
+            "AUX",
+            "NUL",
+            *[f"COM{i}" for i in range(1, 10)],
+            *[f"LPT{i}" for i in range(1, 10)],
+        }:
             raise FSFValidationError(f"Reserved scenario ID: {self.id}")
         if not self.testing_condition or not self.defining_condition:
             raise FSFValidationError(f"Scenario {self.id} requires nonempty T and D.")
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any], index: int) -> "FunctionalScenario":
-        _fields(raw, {"id", "T", "D", "testing_condition", "defining_condition", "description"}, "scenario")
+        _fields(
+            raw, {"id", "T", "D", "testing_condition", "defining_condition", "description"}, "scenario"
+        )
         t = raw.get("T", raw.get("testing_condition"))
         d = raw.get("D", raw.get("defining_condition"))
         if not isinstance(t, str) or not isinstance(d, str):
             raise FSFValidationError(f"Scenario {index} requires string fields T and D.")
-        return cls(str(raw.get("id", f"T{index}")), t.strip(), d.strip(), str(raw.get("description", "")))
+        return cls(
+            str(raw.get("id", f"T{index}")), t.strip(), d.strip(), str(raw.get("description", ""))
+        )
 
 
 @dataclass(slots=True)
@@ -122,8 +145,16 @@ class AnalysisConfig:
     random_seed: int = 0
     check_preservation: bool = True
     slicing_mode: str = "fsf"
+    pruning_resource_limit: int = 1_500
+    solver_budget_ms: int = 0
 
     def __post_init__(self):
+        if type(self.solver_budget_ms) is not int or not 0 <= self.solver_budget_ms < 2**31:
+            raise FSFValidationError("solver_budget_ms must be a nonnegative 31-bit integer.")
+        if type(self.pruning_resource_limit) is not int or not 0 <= self.pruning_resource_limit < 2**32:
+            raise FSFValidationError(
+                "pruning_resource_limit must be an unsigned 32-bit integer (zero disables it)."
+            )
         for name in ("max_paths", "max_loop_iterations", "solver_timeout_ms"):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise FSFValidationError(f"{name} must be a positive integer.")
@@ -132,7 +163,10 @@ class AnalysisConfig:
                 raise FSFValidationError(f"{name} must be a Boolean.")
         if type(self.random_seed) is not int or not 0 <= self.random_seed < 2**31:
             raise FSFValidationError("random_seed must be an integer in [0, 2^31).")
-        if any(type(v) is not int for v in (self.default_int_min, self.default_int_max)) or not -(2**31) <= self.default_int_min <= self.default_int_max < 2**31:
+        if (
+            any(type(v) is not int for v in (self.default_int_min, self.default_int_max))
+            or not -(2**31) <= self.default_int_min <= self.default_int_max < 2**31
+        ):
             raise FSFValidationError("Default integer bounds must be ordered Java int values.")
         if self.slicing_mode not in SLICING_MODES:
             raise FSFValidationError(f"slicing_mode must be {' or '.join(SLICING_MODES)}.")
@@ -163,7 +197,9 @@ class FSFSpec:
             raise FSFValidationError(f"Cannot read FSF file {source}: {exc}") from exc
         if not isinstance(raw, dict):
             raise FSFValidationError("FSF root must be a YAML mapping.")
-        _fields(raw, {"method", "inputs", "outputs", "output", "scenarios", "analysis", "metadata"}, "FSF")
+        _fields(
+            raw, {"method", "inputs", "outputs", "output", "scenarios", "analysis", "metadata"}, "FSF"
+        )
         if raw.get("method") is not None and not isinstance(raw["method"], str):
             raise FSFValidationError("method must be a string.")
         if not isinstance(raw.get("inputs", {}), dict) or not isinstance(raw.get("metadata", {}), dict):
@@ -202,7 +238,12 @@ class FSFSpec:
             "inputs": {k: _variable_dict(v) for k, v in self.inputs.items()},
             "outputs": {k: _variable_dict(v) for k, v in self.outputs.items()},
             "scenarios": [
-                {"id": s.id, "T": s.testing_condition, "D": s.defining_condition, "description": s.description}
+                {
+                    "id": s.id,
+                    "T": s.testing_condition,
+                    "D": s.defining_condition,
+                    "description": s.description,
+                }
                 for s in self.scenarios
             ],
             "analysis": asdict(self.config),
@@ -260,3 +301,4 @@ class ScenarioResult:
     warnings: list[str] = field(default_factory=list)
     elapsed_ms: float = 0.0
     test_generation_checks: int = 0
+    phase_ms: dict[str, float] = field(default_factory=dict)

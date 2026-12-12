@@ -32,17 +32,10 @@ For each functional scenario \((T_i,D_i)\):
 │   ├── Multi-path-Loop3/
 │   └── Nested-Loop3/
 └── Tool/
-    ├── README.md
-    ├── LICENSE
-    ├── pyproject.toml
-    ├── requirements.txt
-    ├── install.sh
-    ├── install.ps1
     ├── fsf_tool/
-    ├── examples/
-    ├── tests/
-    ├── scripts/
-    └── configs/
+    ├── pyproject.toml
+    ├── LICENSE
+    └── licenses/
 ```
 
 ## Artifact Contents
@@ -127,168 +120,42 @@ RQ3 evaluates whether the verification results are preserved after applying FSF-
 
 A task is regarded as comparable only when both the original program and the corresponding slice produce definite TBFV results. Inconclusive tasks are not used in the agreement calculation.
 
-## Tool Overview
+## Tool
 
-The current executable tool is located in [`Tool/`](Tool/). See the [tool manual](Tool/README.md) for installation and usage.
+[FSF-Slicer](Tool/) accepts Java source and either a dataset `.fsf.txt` file or a YAML specification. Use Python 3.12 and a JDK with `java` and `javac` on your PATH. Run the following commands from the repository root.
 
-The tool supports the following workflow:
+### Installation
 
-```text
-Java program + FSF specification
-            |
-            v
-Validate FSF syntax and scenario constraints
-            |
-            v
-Build CFG/PDG and identify scenario-relevant dependencies
-            |
-            v
-Construct FSF-guided executable slices
-            |
-            v
-Run TBFV on the original program and generated slices
-            |
-            v
-Report scale reduction, verification cost, and result preservation
+On macOS or Linux, create and activate a virtual environment.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
 ```
 
-## Requirements
-
-For the prototype tool:
-
-- Python 3.10+
-- Java/JDK 17+
-- macOS, Linux, or Windows
-
-The main Python dependencies are listed in `Tool/requirements.txt` and `Tool/pyproject.toml`:
-
-- `javalang`
-- `PyYAML`
-- `z3-solver`
-
-## Installation
-
-From the repository root, enter the tool directory:
-
-```bash
-cd Tool
-```
-
-On macOS or Linux:
-
-```bash
-./install.sh
-.venv/bin/fsf-tbfv doctor
-```
-
-On Windows PowerShell:
+On Windows PowerShell, use these commands instead.
 
 ```powershell
-./install.ps1
-.venv/Scripts/fsf-tbfv.exe doctor
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-Manual installation is also supported:
+Install the package and check the environment.
 
-```bash
-cd Tool
-python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-.venv/bin/fsf-tbfv doctor
+```sh
+python -m pip install ./Tool
+fsf-tbfv doctor
 ```
 
-## Quick Start
+### Run a dataset example
 
-Run the full workflow on the cube-sum example:
-
-```bash
-cd Tool
-.venv/bin/fsf-tbfv analyze \
-  --java examples/UserInputProgram.java \
-  --fsf examples/cube_sum.fsf.yaml \
-  --output demo-output
+```sh
+fsf-tbfv analyze --java FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.java --fsf FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.fsf.txt --output demo-output
 ```
 
-Run the calculator example:
+Open `demo-output/report.html` to compare the original method and its slices. The same directory contains `report.json` and the generated Java files under `slices/`.
 
-```bash
-cd Tool
-.venv/bin/fsf-tbfv analyze \
-  --java examples/Calculator.java \
-  --fsf examples/calculator.fsf.yaml \
-  --output calculator-output
-```
-
-The output directory contains JSON/HTML reports and generated Java slices, for example:
-
-```text
-demo-output/
-├── report.json
-├── report.html
-└── slices/
-```
-
-## Main Commands
-
-The prototype provides the following command-line interface:
-
-```text
-doctor          Check Python, Z3, javalang, and javac.
-init-fsf        Generate an editable FSF YAML scaffold from a Java method.
-validate-fsf    Validate FSF syntax, variables, exclusivity, and input-domain coverage.
-slice           Run FSF-guided slicing and compile generated slices.
-verify          Run TBFV on a given program and FSF specification.
-analyze         Run the full pipeline: validation, slicing, TBFV, comparison, and report generation.
-dataset-check   Scan a Java dataset and report parseable files and failure reasons.
-suggest-fsf     Optionally draft an FSF with an LLM; formal validation remains local.
-```
-
-Inspect the bundled dataset:
-
-```bash
-cd Tool
-.venv/bin/fsf-tbfv dataset-check \
-  --java-dir ../FSF-Slicer-Dataset \
-  --output dataset-check.json
-```
-
-Run tests for the prototype:
-
-```bash
-cd Tool
-.venv/bin/python -m pip install pytest
-.venv/bin/python -m pytest
-```
-
-## FSF Specification Format
-
-An FSF file is written in YAML. A minimal example is shown below.
-
-```yaml
-method: calculate
-inputs:
-  num1: {type: int, min: -20, max: 20}
-  num2: {type: int, min: -20, max: 20}
-  operator: {type: char, min: 37, max: 47}
-outputs:
-  return_value: {type: int, source: return}
-scenarios:
-  - id: T_div
-    T: "operator == '/' && num2 != 0"
-    D: "return_value == num1 / num2"
-analysis:
-  max_paths: 128
-  max_loop_iterations: 128
-  solver_timeout_ms: 10000
-  compare_original: true
-  compile_slices: true
-```
-
-Run `fsf-tbfv init-fsf --help` to generate a scaffold, or use the bundled [calculator specification](Tool/examples/calculator_full.fsf.yaml) as a starting point.
-
-## Reproduction Notes
-
-The workbooks under `Experimental-results/` contain the results for RQ1, RQ2, and RQ3. The current prototype runs FSF-guided slicing and TBFV on the included examples and supported Java programs. [Reproduction guide](REPRODUCIBILITY.md)
+Run `fsf-tbfv --help` to list commands. See [Reproducibility](REPRODUCIBILITY.md) for a paired benchmark. These commands generate fresh measurements for supported inputs. The tables above summarize the archived workbooks.
 
 The current implementation targets the scalar Java subset used in the experiment. Complex data structures, object graphs, recursion, interprocedural symbolic execution, string semantics, and complex library calls are not fully supported and may produce inconclusive results.
 

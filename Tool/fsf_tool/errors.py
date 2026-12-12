@@ -1,5 +1,5 @@
 class FSFToolError(Exception):
-    """Base error reported to CLI users."""
+    pass
 
 
 class JavaParseError(FSFToolError):
@@ -16,4 +16,3 @@ class FSFValidationError(FSFToolError):
 
 class ExpressionError(FSFToolError):
     pass
-

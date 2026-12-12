@@ -18,6 +18,8 @@ class JavaProgram:
     tree: Any
     class_decl: Any
     method: Any
+    body_offsets: tuple[int, int] | None = None
+    tokens: list | None = None
 
     @property
     def class_name(self) -> str:
@@ -40,12 +42,19 @@ def parse_java(path: str | Path, method_name: str | None = None) -> JavaProgram:
     source_path = Path(path)
     source = source_path.read_text(encoding="utf-8")
     try:
-        tree = parse_compilation_unit(source)
+        tokens = list(javalang.tokenizer.tokenize(source))
+        tree = parse_compilation_unit(source, tokens=tokens)
     except Exception as exc:
-        detail = getattr(exc, 'description', None) or str(exc)
-        at = getattr(exc, 'at', None)
-        raise JavaParseError(f"Cannot parse {source_path}: {detail}" + (f' at {at}' if at else '')) from exc
-    classes = [item for item in tree.types if isinstance(item, (javalang.tree.ClassDeclaration, javalang.tree.EnumDeclaration))]
+        detail = getattr(exc, "description", None) or str(exc)
+        at = getattr(exc, "at", None)
+        raise JavaParseError(
+            f"Cannot parse {source_path}: {detail}" + (f" at {at}" if at else "")
+        ) from exc
+    classes = [
+        item
+        for item in tree.types
+        if isinstance(item, (javalang.tree.ClassDeclaration, javalang.tree.EnumDeclaration))
+    ]
     if not classes:
         raise JavaParseError(f"No Java class found in {source_path}")
     class_decl = classes[0]
@@ -55,14 +64,16 @@ def parse_java(path: str | Path, method_name: str | None = None) -> JavaProgram:
         if not matches:
             raise JavaParseError(f"Method '{method_name}' not found in {source_path}")
         if len(matches) != 1:
-            raise JavaParseError(f"Ambiguous overloaded method '{method_name}'; provide a source with one matching declaration.")
+            raise JavaParseError(
+                f"Ambiguous overloaded method '{method_name}'; provide a source with one matching declaration."
+            )
         method = matches[0]
     else:
         candidates = [m for m in methods if m.name != "main" and "static" in (m.modifiers or set())]
         method = candidates[0] if candidates else (methods[0] if methods else None)
     if method is None:
         raise JavaParseError(f"No method found in {source_path}")
-    return JavaProgram(source_path, source, tree, class_decl, method)
+    return JavaProgram(source_path, source, tree, class_decl, method, tokens=tokens)
 
 
 def expression_source(node: Any) -> str:
@@ -105,7 +116,9 @@ def expression_source(node: Any) -> str:
         return f"{qualifier}this{selectors}"
     if isinstance(node, javalang.tree.LambdaExpression):
         params = ", ".join(getattr(p, "name", expression_source(p)) for p in node.parameters)
-        body = expression_source(node.body) if not isinstance(node.body, list) else "{ /* lambda body */ }"
+        body = (
+            expression_source(node.body) if not isinstance(node.body, list) else "{ /* lambda body */ }"
+        )
         return f"({params}) -> {body}"
     raise UnsupportedJavaError(f"Cannot emit expression node {type(node).__name__}")
 
@@ -126,8 +139,48 @@ def initializer_source(node: Any) -> str:
 
 
 def _mods(modifiers: Iterable[str] | None) -> str:
-    ordered = [item for item in ["public", "protected", "private", "abstract", "static", "final", "synchronized", "native"] if item in (modifiers or set())]
+    ordered = [
+        item
+        for item in [
+            "public",
+            "protected",
+            "private",
+            "abstract",
+            "static",
+            "final",
+            "synchronized",
+            "native",
+        ]
+        if item in (modifiers or set())
+    ]
     return (" ".join(ordered) + " ") if ordered else ""
+
+
+def switch_suffix(node, entry):
+    if any(
+        isinstance(stmt, javalang.tree.LocalVariableDeclaration)
+        for case in node.cases[:entry]
+        for stmt in case.statements
+    ):
+        return None
+    statements = []
+    for case in node.cases[entry:]:
+        for stmt in case.statements:
+            if isinstance(stmt, javalang.tree.BreakStatement):
+                return statements
+            if any(isinstance(child, javalang.tree.BreakStatement) for _, child in stmt):
+                return None
+            statements.append(stmt)
+            if isinstance(
+                stmt,
+                (
+                    javalang.tree.ReturnStatement,
+                    javalang.tree.ThrowStatement,
+                    javalang.tree.ContinueStatement,
+                ),
+            ):
+                return statements
+    return statements
 
 
 class JavaEmitter:
@@ -136,42 +189,90 @@ class JavaEmitter:
         program: JavaProgram,
         keep_ids: set[int] | None = None,
         node_ids: dict[int, int] | None = None,
-        pruned_branches: dict[int, bool] | None = None,
+        pruned_branches: dict[int, bool | int] | None = None,
     ) -> None:
         self.program = program
         self.keep_ids = keep_ids
         self.node_ids = node_ids or {}
         self.pruned_branches = pruned_branches or {}
+        self.emitted_ids = set()
+        self.linear_metrics = None
 
-    def emit(self) -> str:
+    def _body_offsets(self) -> tuple[int, int]:
+        if self.program.body_offsets is not None:
+            return self.program.body_offsets
         source = self.program.source
         offsets = [0]
         for line in source.splitlines(keepends=True):
             offsets.append(offsets[-1] + len(line))
+
         def offset(position):
             return offsets[position.line - 1] + position.column - 1
+
         start = offset(self.program.method.position)
-        tokens = [t for t in javalang.tokenizer.tokenize(source) if offset(t.position) >= start]
-        method_name = next(i for i, token in enumerate(tokens[:-1]) if token.value == self.program.method.name and tokens[i+1].value == '(')
+        raw_tokens = (
+            self.program.tokens
+            if self.program.tokens is not None
+            else javalang.tokenizer.tokenize(source)
+        )
+        tokens = [t for t in raw_tokens if offset(t.position) >= start]
+        method_name = next(
+            i
+            for i, token in enumerate(tokens[:-1])
+            if token.value == self.program.method.name and tokens[i + 1].value == "("
+        )
         cursor, parentheses = method_name + 2, 1
         while parentheses:
             token = tokens[cursor]
             if isinstance(token, javalang.tokenizer.Separator):
-                parentheses += (token.value == '(') - (token.value == ')')
+                parentheses += (token.value == "(") - (token.value == ")")
             cursor += 1
-        opening = next(i for i in range(cursor, len(tokens)) if tokens[i].value == '{')
+        opening = next(i for i in range(cursor, len(tokens)) if tokens[i].value == "{")
         depth = 1
         closing = opening + 1
         while depth:
             token = tokens[closing]
             if isinstance(token, javalang.tokenizer.Separator):
-                depth += (token.value == '{') - (token.value == '}')
-            if depth: closing += 1
+                depth += (token.value == "{") - (token.value == "}")
+            if depth:
+                closing += 1
+        self.program.body_offsets = (
+            offset(tokens[opening].position) + 1,
+            offset(tokens[closing].position),
+        )
+        return self.program.body_offsets
+
+    def emit(self, linear=None, provenance=None) -> str:
+        opening, closing = self._body_offsets()
+        source = self.program.source
         body = []
-        for statement in self.program.method.body or []:
-            body.extend(self._statement(statement, 2, True))
-            if self._guaranteed_terminates(statement): break
-        return source[:offset(tokens[opening].position)+1] + '\n' + '\n'.join(body) + '\n    ' + source[offset(tokens[closing].position):]
+        if linear is None:
+            for statement in self.program.method.body or []:
+                body.extend(self._statement(statement, 2, True))
+                if self._guaranteed_terminates(statement):
+                    break
+        else:
+            for statement in linear:
+                body.extend(self._statement(statement, 2, False))
+                originals = (provenance or {}).get(id(statement), {id(statement)})
+                self.emitted_ids.update(self.node_ids[original] for original in originals)
+        self.linear_metrics = self._count_linear_body(body, opening, closing)
+        return source[:opening] + "\n" + "\n".join(body) + "\n    " + source[closing:]
+
+    def _count_linear_body(self, lines, opening, closing):
+        if self.program.tokens is None or "\\u" in self.program.source:
+            return None
+        statements, complexity = 0, 1
+        for line in lines:
+            if not line.endswith(";") or any(c in line for c in ("{", "}", '"', "'", "\n", "\\")):
+                return None
+            statements += line.strip() != ";"
+            complexity += line.count("&&") + line.count("||")
+        first = self.program.source.count("\n", 0, opening) + 1
+        last = self.program.source.count("\n", 0, closing) + 1
+        token_lines = {token.position.line for token in self.program.tokens}
+        outer = sum(n <= first for n in token_lines) + sum(n >= last for n in token_lines)
+        return outer + len(lines), statements, complexity
 
     def _keep(self, node: Any, sliced: bool) -> bool:
         if not sliced or self.keep_ids is None:
@@ -190,20 +291,28 @@ class JavaEmitter:
                     break
             lines.append(self._i(indent) + "}")
             return lines
+        decision = self.pruned_branches.get(id(node)) if sliced else None
+        if decision is None and self._keep(node, sliced) and id(node) in self.node_ids:
+            self.emitted_ids.add(self.node_ids[id(node)])
         if isinstance(node, javalang.tree.IfStatement):
-            decision = self.pruned_branches.get(id(node)) if sliced else None
             if decision is not None:
                 selected = node.then_statement if decision else node.else_statement
                 if selected is None:
                     return []
                 if not isinstance(selected, javalang.tree.BlockStatement):
                     return self._statement(selected, indent, sliced)
-                scoped = any(isinstance(child, (javalang.tree.LocalVariableDeclaration, javalang.tree.ClassDeclaration)) for child in selected.statements)
-                lines = [self._i(indent) + '{'] if scoped else []
+                scoped = any(
+                    isinstance(
+                        child, (javalang.tree.LocalVariableDeclaration, javalang.tree.ClassDeclaration)
+                    )
+                    for child in selected.statements
+                )
+                lines = [self._i(indent) + "{"] if scoped else []
                 for child in selected.statements:
                     lines.extend(self._statement(child, indent + int(scoped), sliced))
-                    if self._guaranteed_terminates(child): break
-                return lines + ([self._i(indent) + '}'] if scoped else [])
+                    if self._guaranteed_terminates(child):
+                        break
+                return lines + ([self._i(indent) + "}"] if scoped else [])
             if not self._keep(node, sliced):
                 return []
             lines = [self._i(indent) + f"if ({expression_source(node.condition)}) {{"]
@@ -215,7 +324,7 @@ class JavaEmitter:
                 lines.append(self._i(indent) + "}")
             return lines
         if isinstance(node, javalang.tree.WhileStatement):
-            if not self._keep(node, sliced):
+            if decision is False or not self._keep(node, sliced):
                 return []
             lines = [self._i(indent) + f"while ({expression_source(node.condition)}) {{"]
             lines.extend(self._body(node.body, indent + 1, sliced))
@@ -231,20 +340,50 @@ class JavaEmitter:
         if isinstance(node, javalang.tree.ForStatement):
             if not self._keep(node, sliced):
                 return []
+            if decision is False:
+                init = node.control.init
+                if not init:
+                    return []
+                self.emitted_ids.add(self.node_ids[id(node)])
+                if isinstance(init, javalang.tree.VariableDeclaration):
+                    return [
+                        self._i(indent) + "{",
+                        self._i(indent + 1) + variable_declaration_source(init) + ";",
+                        self._i(indent) + "}",
+                    ]
+                return [self._i(indent) + expression_source(expr) + ";" for expr in init]
             control = for_control_source(node.control)
             lines = [self._i(indent) + f"for ({control}) {{"]
             lines.extend(self._body(node.body, indent + 1, sliced))
             lines.append(self._i(indent) + "}")
             return lines
         if isinstance(node, javalang.tree.SwitchStatement):
+            if decision is not None:
+                suffix = switch_suffix(node, decision)
+                scoped = any(
+                    isinstance(child, javalang.tree.LocalVariableDeclaration) for child in suffix
+                )
+                lines = [self._i(indent) + "{"] if scoped else []
+                for child in suffix:
+                    lines.extend(self._statement(child, indent + int(scoped), sliced))
+                    if self._guaranteed_terminates(child):
+                        break
+                return lines + ([self._i(indent) + "}"] if scoped else [])
             if not self._keep(node, sliced):
                 return []
             lines = [self._i(indent) + f"switch ({expression_source(node.expression)}) {{"]
             for case in node.cases:
-                label = "default" if not case.case else "case " + ", ".join(expression_source(item) for item in case.case)
-                lines.append(self._i(indent + 1) + label + ":")
+                labels = (
+                    ["case " + expression_source(item) for item in case.case]
+                    if case.case
+                    else ["default"]
+                )
+                for label in labels:
+                    lines.append(self._i(indent + 1) + label + ":")
                 for child in case.statements:
                     lines.extend(self._statement(child, indent + 2, sliced))
+                    if sliced and self._guaranteed_terminates(child):
+                        break
             lines.append(self._i(indent) + "}")
             return lines
         if not self._keep(node, sliced):
@@ -261,7 +400,12 @@ class JavaEmitter:
         if isinstance(node, javalang.tree.StatementExpression):
             return [pad + expression_source(node.expression) + ";"]
         if isinstance(node, javalang.tree.ReturnStatement):
-            return [pad + "return" + (" " + expression_source(node.expression) if node.expression is not None else "") + ";"]
+            return [
+                pad
+                + "return"
+                + (" " + expression_source(node.expression) if node.expression is not None else "")
+                + ";"
+            ]
         if isinstance(node, javalang.tree.BreakStatement):
             return [pad + "break" + (" " + node.goto if node.goto else "") + ";"]
         if isinstance(node, javalang.tree.ContinueStatement):
@@ -283,15 +427,32 @@ class JavaEmitter:
         return self._statement(node, indent, sliced)
 
     def _guaranteed_terminates(self, node: Any) -> bool:
-        if isinstance(node, (javalang.tree.ReturnStatement, javalang.tree.ThrowStatement)):
+        if isinstance(
+            node,
+            (
+                javalang.tree.ReturnStatement,
+                javalang.tree.ThrowStatement,
+                javalang.tree.BreakStatement,
+                javalang.tree.ContinueStatement,
+            ),
+        ):
             return self._keep(node, True)
         if isinstance(node, javalang.tree.BlockStatement):
             return any(self._guaranteed_terminates(child) for child in node.statements)
         if isinstance(node, javalang.tree.IfStatement):
             decision = self.pruned_branches.get(id(node))
             if decision is not None:
-                return self._guaranteed_terminates(node.then_statement if decision else node.else_statement)
-            return node.else_statement is not None and self._guaranteed_terminates(node.then_statement) and self._guaranteed_terminates(node.else_statement)
+                return self._guaranteed_terminates(
+                    node.then_statement if decision else node.else_statement
+                )
+            return (
+                node.else_statement is not None
+                and self._guaranteed_terminates(node.then_statement)
+                and self._guaranteed_terminates(node.else_statement)
+            )
+        if isinstance(node, javalang.tree.SwitchStatement) and id(node) in self.pruned_branches:
+            suffix = switch_suffix(node, self.pruned_branches[id(node)])
+            return any(self._guaranteed_terminates(child) for child in suffix)
         return False
 
     @staticmethod
@@ -312,10 +473,18 @@ def variable_declaration_source(node: Any) -> str:
 def for_control_source(control: Any) -> str:
     if isinstance(control, javalang.tree.EnhancedForControl):
         return f"{variable_declaration_source(control.var)} : {expression_source(control.iterable)}"
-    init = [control.init] if isinstance(control.init, javalang.tree.VariableDeclaration) else (control.init or [])
+    init = (
+        [control.init]
+        if isinstance(control.init, javalang.tree.VariableDeclaration)
+        else (control.init or [])
+    )
     init_text = []
     for item in init:
-        init_text.append(variable_declaration_source(item) if isinstance(item, javalang.tree.VariableDeclaration) else expression_source(item))
+        init_text.append(
+            variable_declaration_source(item)
+            if isinstance(item, javalang.tree.VariableDeclaration)
+            else expression_source(item)
+        )
     condition = expression_source(control.condition) if control.condition else ""
     update = ", ".join(expression_source(item) for item in (control.update or []))
     return f"{', '.join(init_text)}; {condition}; {update}"

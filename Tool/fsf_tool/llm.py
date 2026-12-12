@@ -20,15 +20,23 @@ def suggest_fsf(
     base_url: str,
     api_key_env: str = "FSF_LLM_API_KEY",
 ) -> Path:
-    """Optional OpenAI-compatible helper. Formal validation remains local."""
     api_key = os.environ.get(api_key_env)
     if not api_key:
         raise FSFToolError(f"Set {api_key_env}; API keys are never stored by this tool.")
     schema = {
         "method": program.method_name,
-        "inputs": {name: {"type": kind, **({'min': -100, 'max': 100} if kind in {'int', 'long'} else {})} for name, kind in program.parameters.items()},
+        "inputs": {
+            name: {"type": kind, **({"min": -100, "max": 100} if kind in {"int", "long"} else {})}
+            for name, kind in program.parameters.items()
+        },
         "outputs": {"return_value": {"type": program.return_type, "source": "return"}},
-        "scenarios": [{"id": "T1", "T": "Java boolean expression over inputs", "D": "Java boolean expression including return_value"}],
+        "scenarios": [
+            {
+                "id": "T1",
+                "T": "Java boolean expression over inputs",
+                "D": "Java boolean expression including return_value",
+            }
+        ],
     }
     prompt = (
         "Derive a mutually input-exclusive and input-complete Functional Scenario Form for the scalar Java method. "
@@ -39,7 +47,9 @@ def suggest_fsf(
         + program.source
         + "\n```"
     )
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0}).encode()
+    body = json.dumps(
+        {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0}
+    ).encode()
     endpoint = base_url.rstrip("/")
     if not endpoint.endswith("/chat/completions"):
         endpoint += "/chat/completions"

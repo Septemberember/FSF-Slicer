@@ -66,19 +66,21 @@ class PDGBuilder:
 
     def build(self) -> ProgramDependenceGraph:
         for name in self.program.parameters:
-            node_id = self._add(None, "parameter", None, f"parameter {name}", {name}, set(), set(), pseudo=True)
+            node_id = self._add(
+                None, "parameter", None, f"parameter {name}", {name}, set(), set(), pseudo=True
+            )
             self.parameter_nodes[name] = node_id
         self._walk_many(self.program.method.body or [], set())
 
         edges: dict[int, set[int]] = {node_id: set() for node_id in self.nodes}
         reverse: dict[int, set[int]] = {node_id: set() for node_id in self.nodes}
         cfg = ControlFlowGraph(self.program, self.nodes, self.node_ids, self.parameter_nodes)
-        data_edges = cfg.data_edges()
+        data_edges = cfg.data_edges(edges, reverse)
         control_edges = cfg.control_edges()
         for node in self.nodes.values():
             for parent in node.control_parents:
                 control_edges.add((parent, node.id))
-        for source, target in data_edges | control_edges:
+        for source, target in control_edges:
             self._edge(source, target, edges, reverse)
         return ProgramDependenceGraph(
             nodes=self.nodes,
@@ -93,7 +95,9 @@ class PDGBuilder:
         )
 
     @staticmethod
-    def _edge(source: int, target: int, edges: dict[int, set[int]], reverse: dict[int, set[int]]) -> None:
+    def _edge(
+        source: int, target: int, edges: dict[int, set[int]], reverse: dict[int, set[int]]
+    ) -> None:
         edges[source].add(target)
         reverse[target].add(source)
 
@@ -110,7 +114,9 @@ class PDGBuilder:
     ) -> int:
         node_id = self._next
         self._next += 1
-        self.nodes[node_id] = PDGNode(node_id, ast_node, kind, line, text, defs, uses, set(controls), pseudo)
+        self.nodes[node_id] = PDGNode(
+            node_id, ast_node, kind, line, text, defs, uses, set(controls), pseudo
+        )
         if ast_node is not None:
             self.node_ids[id(ast_node)] = node_id
         return node_id
@@ -139,7 +145,9 @@ class PDGBuilder:
         if isinstance(node, javalang.tree.IfStatement):
             self._walk(node.then_statement, nested_controls)
             self._walk(node.else_statement, nested_controls)
-        elif isinstance(node, (javalang.tree.WhileStatement, javalang.tree.DoStatement, javalang.tree.ForStatement)):
+        elif isinstance(
+            node, (javalang.tree.WhileStatement, javalang.tree.DoStatement, javalang.tree.ForStatement)
+        ):
             self._walk(node.body, nested_controls)
         elif isinstance(node, javalang.tree.SwitchStatement):
             for case in node.cases:
@@ -172,7 +180,10 @@ def statement_def_use(node: Any) -> tuple[set[str], set[str], str]:
                 if expression.type != "=":
                     uses.add(target)
             uses |= collect_uses(expression.value)
-        elif isinstance(expression, javalang.tree.MemberReference) and any(op in {"++", "--"} for op in (expression.prefix_operators or []) + (expression.postfix_operators or [])):
+        elif isinstance(expression, javalang.tree.MemberReference) and any(
+            op in {"++", "--"}
+            for op in (expression.prefix_operators or []) + (expression.postfix_operators or [])
+        ):
             defs.add(expression.member)
             uses.add(expression.member)
         else:
@@ -193,7 +204,11 @@ def statement_def_use(node: Any) -> tuple[set[str], set[str], str]:
             defs |= {decl.name for decl in control.var.declarators}
             uses |= collect_uses(control.iterable)
         else:
-            initializers = [control.init] if isinstance(control.init, javalang.tree.VariableDeclaration) else (control.init or [])
+            initializers = (
+                [control.init]
+                if isinstance(control.init, javalang.tree.VariableDeclaration)
+                else (control.init or [])
+            )
             for init in initializers:
                 if isinstance(init, javalang.tree.VariableDeclaration):
                     for decl in init.declarators:
@@ -204,8 +219,16 @@ def statement_def_use(node: Any) -> tuple[set[str], set[str], str]:
             uses |= collect_uses(control.condition)
             for update in control.update or []:
                 uses |= collect_uses(update)
-                if isinstance(update, javalang.tree.MemberReference):
-                    defs.add(update.member)
+        for _, child in control:
+            if isinstance(child, javalang.tree.Assignment):
+                target = _assignment_target(child.expressionl)
+                if target:
+                    defs.add(target)
+            elif isinstance(child, javalang.tree.MemberReference) and any(
+                op in {"++", "--"}
+                for op in (child.prefix_operators or []) + (child.postfix_operators or [])
+            ):
+                defs.add(child.member)
         text = "for"
     elif isinstance(node, javalang.tree.SwitchStatement):
         uses |= collect_uses(node.expression)

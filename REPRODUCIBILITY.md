@@ -3,7 +3,7 @@
 This document describes the hardware and software environment, random seeds, input bounds, stopping rules, and scenario-validation procedure for reproducing FSF-Slicer runs.
 
 > **Version scope.** The historical setup below describes the reported experiments.
-> The example and benchmark commands run the current prototype in `Tool/` and generate fresh results. [Tool instructions](Tool/README.md)
+> The example and benchmark commands run the current prototype in `Tool/` and generate fresh results. [Installation](README.md#installation)
 
 ## 1. Hardware and software environment
 
@@ -51,32 +51,24 @@ The historical protocol checked scenario definitions before slicing and verifica
 
 Validation errors block analysis. Review the intended input/output relation, boundary cases, and validation diagnostics before finalizing each Java/FSF pair. Retain errors and warnings with the results and run the standard pipeline without `--force`.
 
-## 6. Reproduction commands and retained records
+## 6. Running the tool
 
-Run these commands from the repository root on Linux or macOS. The [Tool instructions](Tool/README.md) give the Windows equivalents.
+Follow the [installation instructions](README.md#installation) and keep the virtual environment active. Run the [dataset example](README.md#run-a-dataset-example) from the repository root. It uses the default integer bounds of `[-100, 100]`. For the bounds in Section 3, set the input ranges explicitly in a YAML specification.
 
-```sh
-cd Tool
-./install.sh
-export PYTHONHASHSEED=0
-.venv/bin/fsf-tbfv doctor
-.venv/bin/fsf-tbfv analyze \
-  --java examples/Calculator.java \
-  --fsf examples/calculator_full.fsf.yaml \
-  --output calculator-output
-.venv/bin/python scripts/reproduce_table1.py --output cube-table-output
+For a paired benchmark, save the following as `benchmark.yaml` in the repository root.
+
+```yaml
+tasks:
+  - id: abs
+    java: FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.java
+    fsf: FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.fsf.txt
 ```
 
-The calculator uses the input bounds in its bundled specification. The Table 1 script checks each cube-sum specification independently with the positive input bound `1..784`. The expected soundness and completeness pairs are `sound/complete`, `sound/incomplete`, `unsound/complete`, and `unsound/incomplete`. Rows 2 and 4 allow the unreachable output 8. The script writes the effective specifications, reports, witnesses, and fresh measurements.
-
-The sample benchmark runs repeated paired measurements for the bundled scenarios.
-
 ```sh
-.venv/bin/fsf-tbfv benchmark --manifest examples/benchmark.yaml \
-  --modes fsf,backward --repeats 2 --seed 2026 --output benchmark-output
+fsf-tbfv benchmark --manifest benchmark.yaml --modes fsf,backward --repeats 10 --seed 0 --output benchmark-output
 ```
 
-The benchmark writes task-level records and aggregate summaries. The published verification-cost results are in [rq2.xlsx](Experimental-results/rq2.xlsx). For new timing comparisons, retain the source revision, environment, Java source, FSF YAML, generated slices, reports, and individual measurements before averaging.
+This example measures two scenarios from one program. Retain the source revision, effective specifications, generated slices, reports and per-run timings for comparisons.
 
 ## 7. Sampling, paired comparisons, and confidence intervals
 
