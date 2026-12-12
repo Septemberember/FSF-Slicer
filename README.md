@@ -14,7 +14,7 @@ A Functional Scenario Form (FSF) pairs an input condition `T` with an expected o
 
 ## Verification results
 
-TBFV gave the same definite soundness and completeness judgments for the original and its slice in **722 of 750 measured scenarios**. These judgments held across all ten repetitions.
+TBFV gave the same definite soundness and completeness judgments for the original and its slice in **722 of 740 measured scenarios**. These judgments held across all ten repetitions.
 
 A separate [JVM replay](Experimental-results/Independent-JVM-Verification/) compared archived slices with their originals across 159 scenarios. Outcomes matched for **all 12,462 input pairs** tested in the integer range.
 
