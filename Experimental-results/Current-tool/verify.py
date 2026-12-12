@@ -12,6 +12,8 @@ from statistics import fmean
 import yaml
 
 HERE = Path(__file__).resolve().parent
+RECORDS_SHA256 = "a7f9c6647a114526b14b93672b623809bb3f8f8a873855617f0866d34536334f"
+SUMMARY_SHA256 = "5f0c7530f35ea58e6d61a188f7e0805e0cb56b73fe871ca5deb9ac7b91435b20"
 ROOT = HERE.parents[1]
 DATA = ROOT / "FSF-Slicer-Dataset"
 TOOL = ROOT / "Tool"
@@ -165,16 +167,23 @@ def rounded(value):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, help="Summarize a fresh directory containing inputs/ and primary/")
+    parser.add_argument("--json", action="store_true", help="Print the complete summary for the saved run")
     args = parser.parse_args()
     if args.run:
-        print(json.dumps(rounded(summarize(args.run)), indent=2))
+        actual = rounded(summarize(args.run))
     else:
-        expected = read(HERE / "summary.json")
         saved = HERE / "records.zip"
-        check(sha(saved) == expected.pop("records_sha256"), "records.zip SHA-256")
+        check(sha(saved) == RECORDS_SHA256, "records.zip SHA-256")
         with zipfile.ZipFile(saved) as archive:
             actual = rounded(summarize(zipfile.Path(archive)))
-        check(actual == expected, "published summary")
+        encoded = json.dumps(actual, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        check(hashlib.sha256(encoded).hexdigest() == SUMMARY_SHA256, "recomputed summary")
+    if args.run or args.json:
+        print(json.dumps(actual, indent=2))
+    else:
         overall = actual["groups"]["overall"]
+        stable = overall["all_repetitions"]["both_match"]
         print(f"Verified {overall['programs']} programs, {overall['scenarios']} scenarios "
               f"and {overall['paired_runs']} recorded pairs.")
+        print(f"Stable, matching definite judgments in {stable} of "
+              f"{overall['fully_timed_scenarios']} scenarios over {actual['repeats']} repetitions.")

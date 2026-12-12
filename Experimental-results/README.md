@@ -14,8 +14,9 @@ Use `task_id` to match records across workbooks and `program_id` to link the two
 
 ## Separate execution records
 
-- [Current tool](Current-tool/) covers 740 build records and 642 scenarios with ten paired runs each.
+- [FSF-Slicer 2.2.0.dev5](Current-tool/) includes 740 build records and ten paired runs for each of 642 scenarios. The [verification command](../REPRODUCIBILITY.md#check-the-saved-records) reads `records.zip` directly.
 - [JVM replay](Independent-JVM-Verification/) covers 159 scenarios using archived 2.0.1 slices.
-- [Baseline checks](verify_baselines.py) cover 570 archived tasks with FSF, Slicer4J and JavaSlicer.
+- [Baseline checks](verify_baselines.py) cover 570 archived tasks with FSF, [Slicer4J](FSF-Slicer-Baseline/) and [JavaSlicer](FSF-Slicer-JavaSlicer/).
+- [Dev3 diagnostics](FSF-Slicer-Dev3-Diagnostic-Cases/) document 22 validation and support cases before verification.
 
 These records have their own task identifiers and input domains. They do not establish a task-by-task link to the workbook rows or independently verify the reported totals for 740 tasks.

@@ -1,89 +1,64 @@
-# Reproducibility and Experimental Configuration
+# Reproducing FSF-Slicer runs
 
-This document describes the hardware and software environment, random seeds, input bounds, stopping rules, and scenario-validation procedure for reproducing FSF-Slicer runs.
+## Installation
 
-> **Version scope.** The historical setup below describes the reported experiments.
-> The example and benchmark commands run the current prototype in `Tool/` and generate fresh results. [Installation](README.md#installation)
-
-## 1. Hardware and software environment
-
-We conducted the experiments on a Dell PowerEdge R760 server equipped with an Intel Xeon Gold 5418Y processor and 128 GiB of DDR5 ECC memory, running Ubuntu Server 26.04 LTS. The FSF-Slicer prototype used Python 3.12.14, `javalang` 0.13.0, OpenJDK 26, and `z3-solver` 4.12.2.0.
-
-We allocated eight dedicated physical CPU cores and 32 GiB of memory to the timing runs. For each task, we ran the original program and its corresponding slice on the same server and repeated the paired measurement ten times under identical input bounds, solver settings, and stopping criteria. We retained the individual runtimes as raw data and used them to produce the reported timing tables.
-
-The historical implementation constructed the PDG using custom intraprocedural analysis with javalang as the parsing front end and compiled the slices with the JDK. Timing comparisons require sequential execution on the same host with fixed software versions and resource allocation.
-
-## 2. Random seeds and test selection
-
-Test inputs are obtained from satisfying Z3 models without application-level random sampling. The implementation retains the Z3 4.12.2 default seeds, `smt.random_seed = 0` and `sat.random_seed = 0`. Set `PYTHONHASHSEED=0` before execution and keep the source revision, scenario order, and analysis settings fixed. Generated inputs and path conditions are recorded in `report.json`.
-
-## 3. Input bounds and iterative test generation
-
-For this reproduction protocol, set numeric input bounds to the inclusive interval `[-500, +500]` in the FSF YAML file, restricted to values representable by the declared Java type. Boolean and character inputs retain their declared logical and character domains. Let `B` denote the conjunction of the input-domain constraints. For a functional scenario `(T,D)`, the first test case satisfies `B ∧ T`. After exploring completed paths with conditions `C1, ..., Ck`, generate the next test case by solving:
-
-```text
-B ∧ T ∧ ¬C1 ∧ ... ∧ ¬Ck
-```
-
-The bounds remain fixed throughout execution. Each test produces a path condition and an output state representation. Scenario coverage is established when the completed path conditions cover all inputs satisfying `B ∧ T`. Verification judgments apply to this bounded domain. Retain the complete FSF file, including input bounds and any output bounds used for functional completeness.
-
-## 4. Stopping rules
-
-The defaults for the historical protocol are listed below. Record any overrides in the FSF file.
-
-| Setting | Default | Meaning |
-|---|---:|---|
-| `max_paths` | 128 | Maximum test-generation iterations per scenario and program |
-| `max_loop_iterations` | 128 | Total loop-iteration budget per concrete execution, including nested loops |
-| `solver_timeout_ms` | 10000 | Timeout for each SMT query |
-| `compile_slices` | `true` | Compile each reconstructed Java slice |
-| `compare_original` | `true` | Analyze the original program and its slice with the same specification and limits |
-
-Test generation terminates when the remaining input constraint is unsatisfiable, the path budget is exhausted, the solver returns an inconclusive result, or a repeated symbolic path is detected. Exceeding the loop budget truncates the affected execution. Only completed, supported paths contribute to coverage. Coverage, functional soundness, and functional completeness are reported separately; definitive judgments require the corresponding verification obligations to be established.
-
-## 5. Scenario-validation procedure
-
-The historical protocol checked scenario definitions before slicing and verification.
-
-1. Check method selection, variable declarations and types, and expression syntax. The testing condition `T` may reference only inputs, and the defining condition `D` must reference at least one configured output.
-2. Check satisfiability and pairwise exclusivity of testing conditions within the input bounds. Unsatisfiable or overlapping testing conditions are validation errors.
-3. Check input-domain coverage by the scenario family and overlap between defining conditions with matching output-variable sets. Detected coverage gaps and defining-condition overlaps are reported as warnings.
-
-Validation errors block analysis. Review the intended input/output relation, boundary cases, and validation diagnostics before finalizing each Java/FSF pair. Retain errors and warnings with the results and run the standard pipeline without `--force`.
-
-## 6. Running the tool
-
-Follow the [installation instructions](README.md#installation) and keep the virtual environment active. Run the [dataset example](README.md#run-a-dataset-example) from the repository root. It uses the default integer bounds of `[-100, 100]`. For the bounds in Section 3, set the input ranges explicitly in a YAML specification.
-
-For a paired benchmark, save the following as `benchmark.yaml` in the repository root.
-
-```yaml
-tasks:
-  - id: abs
-    java: FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.java
-    fsf: FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.fsf.txt
-```
+Run the commands from the repository root with Python 3.12 and JDK 26. Make sure `java` and `javac` are on your path. Create a virtual environment on macOS or Linux with the following commands.
 
 ```sh
-fsf-tbfv benchmark --manifest benchmark.yaml --modes fsf,backward --repeats 10 --seed 0 --output benchmark-output
+python3 -m venv .venv
+. .venv/bin/activate
 ```
 
-This example measures two scenarios from one program. Retain the source revision, effective specifications, generated slices, reports and per-run timings for comparisons.
+On Windows, use PowerShell.
 
-## 7. Sampling, paired comparisons, and confidence intervals
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-### Sampling units and task selection
+Install the [tool](Tool/) in the active environment and check its dependencies.
 
-The analysis set contains 250 programs and 740 scenario-specific tasks across five control-flow categories. The [program manifest](Experimental-results/program_manifest.csv) records categories and scenario counts, and the [task manifest](Experimental-results/task_manifest.csv) links each task to its program. A program–scenario pair is the evaluation unit; scenarios from the same program and repeated runs of the same task are dependent observations. Use a fixed task set for paired comparisons and report exclusions by reason. Interpret results within this benchmark's structural coverage.
+```sh
+python -m pip install ./Tool
+fsf-tbfv doctor
+```
 
-### Paired measurements and aggregation
+## Run a dataset example
 
-Match original-program and slice measurements by `program_id`, `task_id`, and `repetition`, using identical specifications, input bounds, and analysis settings. For each timing metric, average the ten repetitions separately for the original program and its slice, then calculate the task-level slice/original ratio and the paired difference in milliseconds. Report absolute times and within-task standard deviations alongside ratios. Category and overall estimates are arithmetic means of task-level values, so overall estimates weight categories by their task counts. Comparisons between slicing methods use the same eligible tasks and metric definitions.
+The [absolute value example](FSF-Slicer-Dataset/Branched3/Abs_Original/) splits the default integer range [−100, 100] into negative and nonnegative inputs.
 
-### Confidence-interval procedure
+```sh
+fsf-tbfv analyze --java FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.java --fsf FSF-Slicer-Dataset/Branched3/Abs_Original/Abs_Original.fsf.txt --output demo-output
+```
 
-Estimate 95% confidence intervals using 2,000 program-cluster bootstrap resamples with bootstrap seed `0`. Sample program identifiers with replacement, retaining all associated scenarios, repetitions, and paired measurements. Recompute the task-weighted estimate in each resample and take the 2.5th and 97.5th percentiles as interval endpoints. For method comparisons, bootstrap the paired differences using identical sampled programs for both methods. This [cluster-bootstrap procedure](https://doi.org/10.1111/j.1467-9868.2007.00593.x) accounts for multiple scenarios from the same program; where related variants are identified, additionally assess sensitivity to clustering by program family.
+Open `demo-output/report.html` to compare the methods. The directory also contains `report.json` and the generated Java files in `slices/`.
 
-### Records and analysis support
+## Check the saved records
 
-The published workbooks cover [program-scale reduction](Experimental-results/rq1.xlsx), [verification cost](Experimental-results/rq2.xlsx), and [verification-result preservation](Experimental-results/rq3.xlsx). The [`cluster_interval` function](Tool/fsf_tool/benchmark.py) provides program-cluster bootstrap support for task-level metric rows grouped by `program_id`. The benchmark command above exports the repeated runs. Retain the source revision, eligible task identifiers, exclusions, bootstrap seed, point estimates, and interval endpoints with each statistical summary.
+```sh
+python Experimental-results/Current-tool/verify.py
+python Experimental-results/verify_baselines.py
+```
+
+The first check verifies the [version 2.2.0.dev5 archive](Experimental-results/Current-tool/records.zip) against the tool, specifications and Java files. It recounts the slices and recomputes the summary. Add `--json` to print the full results by category. The second check validates the archived baseline records. The [JVM replay](Experimental-results/Independent-JVM-Verification/) has its own instructions for version 2.0.1.
+
+## Repeat the current experiment
+
+Use new output directories. Set `PYTHONHASHSEED` to `0` before starting Python. In PowerShell, use `$env:PYTHONHASHSEED = "0"` in place of the first line.
+
+```sh
+export PYTHONHASHSEED=0
+python -m zipfile -e Experimental-results/Current-tool/records.zip saved
+python saved/prepare_corpus.py --dataset FSF-Slicer-Dataset --output fresh/inputs --bound 500 --solver-budget-ms 10000
+python saved/run_corpus.py build --inventory fresh/inputs/inventory.json --output fresh/primary --workers 6 --task-seconds 180 --project-empty
+python saved/run_corpus.py measure --inventory fresh/inputs/inventory.json --output fresh/primary --workers 8 --task-seconds 480 --repeats 10
+python Experimental-results/Current-tool/verify.py --run fresh > fresh/summary.json
+```
+
+The recorded run used macOS on ARM64, Python 3.12.16, JDK 26 and Z3 4.12.2. Numeric inputs were bounded to [−500, 500] within their declared types. Booleans and characters kept their native domains. Each verification route had a 10,000 ms solver budget. Timings and solver outcomes can vary by host.
+
+Each `build.json` records the status of every scenario in that program. When empty input domains are the only validation errors, the build excludes those scenarios and revalidates the rest. Of 740 scenarios, 642 compiled and completed ten paired runs, 25 were marked empty and 73 were unavailable.
+
+Each `runs.jsonl` pairs the original and slice by dataset path, scenario and repetition. The routes alternate order. The time ratio divides the mean slice time, including construction, by the mean original time for each scenario. The summary averages these ratios and estimates 95% intervals by resampling programs 2,000 times with seed 0.
+
+A stable match requires definite, identical soundness and completeness judgments across both routes and all repetitions. The [historical protocol](https://github.com/Septemberember/FSF-Slicer/blob/52cf10e63322a462244d917f385c950dced5bf99/REPRODUCIBILITY.md) describes the setup reported in the paper.
