@@ -2,6 +2,7 @@ import javalang as jl
 import z3
 
 from .java_parser import walk_nodes
+from .guard_proof import conjuncts, float_comparison, implied_path
 
 from .java_frontend import switch_suffix
 from .expression import ExpressionEngine, cast_value, make_symbol, type_to_string
@@ -196,6 +197,13 @@ class BranchPruner:
             yes_path = z3.And(path, condition)
             no_path = z3.And(path, z3.Not(condition))
             alternatives = [(False, yes_path, node.else_statement), (True, no_path, node.then_statement)]
+            if z3.is_bool(condition) and float_comparison(condition):
+                facts = conjuncts(z3.simplify(path))
+                for selected, excluded, successor in alternatives:
+                    wanted = condition if selected else z3.Not(condition)
+                    if not implied_path(facts, z3.simplify(wanted)):
+                        self.record(node, selected, excluded)
+                        return self.walk(successor, env, path)
             if self.same(path, condition) or z3.is_false(z3.simplify(no_path)):
                 alternatives.reverse()
             for selected, excluded, successor in alternatives:
@@ -265,7 +273,11 @@ class BranchPruner:
             guard = node.condition
         if guard is not None:
             value = self.condition(guard, entry, path)
-            if value is not None:
+            if (
+                value is not None
+                and value is not True
+                and not (z3.is_bool(value) and z3.is_true(z3.simplify(value)))
+            ):
                 entry_taken = z3.And(path, value)
                 if self.impossible(entry_taken):
                     self.record(node, False, entry_taken)

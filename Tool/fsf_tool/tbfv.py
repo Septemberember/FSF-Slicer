@@ -3,7 +3,9 @@ from functools import cached_property
 from itertools import product
 import time
 import z3
-from z3.z3util import get_vars
+from .bounded_kernel import verify_bounded_kernel
+from .bit_proof import verify_bits
+from .small_grid import verify_small_grid
 
 from .executor import ConcolicExecutor
 from .expression import (
@@ -20,9 +22,25 @@ from .expression import (
 from .java_frontend import JavaProgram
 from .models import FSFSpec, FunctionalScenario, Judgment, PathRecord, ScenarioResult, TYPE_LIMITS
 from .support import support_issues
+from .guard_proof import verify_guard_path
+from .isqrt_proof import verify_isqrt
 
 
 MAX_ENUMERATED_OUTPUTS = 256
+
+
+def _uses_output(term, symbols):
+    seen = set()
+    stack = [term]
+    while stack:
+        node = stack.pop()
+        if node.get_id() in seen:
+            continue
+        seen.add(node.get_id())
+        if node in symbols or not z3.is_app(node):
+            return True
+        stack.extend(node.children())
+    return False
 
 
 def exists(symbols, formula):
@@ -63,7 +81,7 @@ class TBFVEngine:
     def executor(self):
         return ConcolicExecutor(self.program, self.spec, self.input_symbols)
 
-    def verify(self, scenario: FunctionalScenario, *, enumerate_paths=False):
+    def verify(self, scenario: FunctionalScenario):
         started = time.perf_counter_ns()
         self.solver_ns = 0
         self.budget_exhausted = False
@@ -71,9 +89,13 @@ class TBFVEngine:
         issues = support_issues(self.program)
         if issues:
             return inconclusive(scenario.id, "; ".join(issues))
+        for proof in (verify_bounded_kernel, verify_bits, verify_small_grid):
+            finite = proof(self, scenario, started)
+            if finite is not None:
+                return finite
         from .direct_verifier import verify_literal_return
 
-        literal = None if enumerate_paths else verify_literal_return(self, scenario, started)
+        literal = verify_literal_return(self, scenario, started)
         if literal is not None:
             return literal
         engine = ExpressionEngine(self.types)
@@ -83,19 +105,18 @@ class TBFVEngine:
             output_names = expression_variables(defined) & set(self.spec.outputs)
         except Exception as exc:
             return inconclusive(scenario.id, f"Invalid or unsupported specification: {exc}")
-        from .isqrt_proof import verify_isqrt
-
-        region = None if enumerate_paths else verify_isqrt(self, scenario, started)
+        region = verify_isqrt(self, scenario, started)
         if region is not None:
             return region
+        single_path = verify_guard_path(
+            self, scenario, testing, defined, output_names, engine.guards, started
+        )
+        if single_path is not None:
+            return single_path
         from .direct_verifier import verify_direct_return
 
-        direct = (
-            None
-            if enumerate_paths
-            else verify_direct_return(
-                self, scenario, testing, defined, output_names, engine.guards, started
-            )
+        direct = verify_direct_return(
+            self, scenario, testing, defined, output_names, engine.guards, started
         )
         if direct is not None:
             return direct
@@ -342,7 +363,7 @@ class TBFVEngine:
             elif z3.is_eq(term):
                 left, right = term.children()
                 for output, value in ((left, right), (right, left)):
-                    if output in symbols and symbols.isdisjoint(get_vars(value)):
+                    if output in symbols and not _uses_output(value, symbols):
                         fixed.add(output)
         return bool(symbols) and fixed == symbols
 

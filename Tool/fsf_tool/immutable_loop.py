@@ -43,17 +43,25 @@ def immutable_outer_guards(program, spec, nodes, modified, scenario):
         if isinstance(node.ast, tree.IfStatement):
             inside_loop = any(isinstance(nodes[parent].ast, LOOPS) for parent in node.control_parents)
             (inner if inside_loop else outer).append(node)
+    nested = any(
+        isinstance(n.ast, LOOPS) and any(isinstance(nodes[p].ast, LOOPS) for p in n.control_parents)
+        for n in nodes.values()
+    )
     if not outer:
-        return None
+        return ({}, []) if nested else None
     params = program.parameters
     immutable = params.keys() - modified
-    if any(node.uses & immutable and node.uses - immutable for node in inner):
+    if not nested and any(node.uses & immutable and node.uses - immutable for node in inner):
         return None
     eligible = [
         (node.ast, node.uses)
         for node in outer
         if node.uses and node.uses <= immutable and pure_syntax(node.ast.condition)
     ]
+    if nested and not eligible and outer and outer[0].ast is program.method.body[0]:
+        first = outer[0]
+        if first.uses and first.uses <= params.keys() and pure_syntax(first.ast.condition):
+            eligible = [(first.ast, first.uses)]
     if not eligible:
         return None
     testing = parse_expression(scenario.testing_condition)
@@ -97,4 +105,4 @@ def immutable_outer_guards(program, spec, nodes, modified, scenario):
                 defined=hex(guard_defined),
             )
         )
-    return (decisions, evidence) if decisions else None
+    return (decisions, evidence) if decisions or nested else None

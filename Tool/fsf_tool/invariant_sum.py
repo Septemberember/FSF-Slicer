@@ -1,6 +1,19 @@
+from dataclasses import dataclass
+
 from javalang import tree
+import z3
 from .loop_summary import member, plain, statements, update
 from .expression import cast_value
+
+
+@dataclass(frozen=True)
+class InvariantUpdate:
+    index: str
+    bound: str
+    negate_bound: bool
+    accumulator: str
+    operand: str
+    operator: str
 
 
 def plan(node):
@@ -45,29 +58,41 @@ def plan(node):
     if (
         not dest
         or not rate
-        or op not in ("+=", "-=")
+        or op not in ("+=", "-=", "*=")
         or idx == dest
         or {dest, idx} & {limit.member, rate}
     ):
         return None
-    return idx, limit.member, bool(limit.prefix_operators), dest, rate, op == "-="
+    return InvariantUpdate(idx, limit.member, bool(limit.prefix_operators), dest, rate, op)
 
 
 def apply(plan, state, record, clock):
-    idx, bound, negate, dest, rate, subtract = plan
+    idx, bound = plan.index, plan.bound
+    dest, rate = plan.accumulator, plan.operand
     if any(
         state.variable_types.get(x) != "int" or x not in state.symbolic_env
         for x in (idx, bound, dest, rate)
     ):
         return False
 
+    if plan.operator == "*=":
+        initial = state.symbolic_env[dest]
+        proved_zero = (type(initial) is int and initial == 0) or (
+            z3.is_bv_value(initial) and initial.as_long() == 0
+        )
+        if not proved_zero or state.concrete_env[dest] != 0:
+            return False
+
     def limits(env):
         stop = env[bound]
-        return env[idx], cast_value("int", -stop) if negate else stop
+        return env[idx], cast_value("int", -stop) if plan.negate_bound else stop
 
     def advance(env, low, high):
-        amount = (high - low) * env[rate]
-        env[dest] = cast_value("int", env[dest] - amount if subtract else env[dest] + amount)
+        if plan.operator != "*=":
+            amount = (high - low) * env[rate]
+            env[dest] = cast_value(
+                "int", env[dest] - amount if plan.operator == "-=" else env[dest] + amount
+            )
         env[idx] = high
 
     low, high = limits(state.concrete_env)
@@ -81,5 +106,5 @@ def apply(plan, state, record, clock):
     if entered:
         advance(state.concrete_env, low, high)
     state.summarized_loops += 1
-    state.trace.append(f"exact invariant-addend summary: {max(0, high - low)} iterations")
+    state.trace.append(f"exact invariant {plan.operator} loop summary: {max(0, high - low)} iterations")
     return True

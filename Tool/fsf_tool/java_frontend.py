@@ -116,9 +116,7 @@ def expression_source(node: Any) -> str:
         return f"{qualifier}this{selectors}"
     if isinstance(node, javalang.tree.LambdaExpression):
         params = ", ".join(getattr(p, "name", expression_source(p)) for p in node.parameters)
-        body = (
-            expression_source(node.body) if not isinstance(node.body, list) else "{ /* lambda body */ }"
-        )
+        body = expression_source(node.body) if not isinstance(node.body, list) else "{}"
         return f"({params}) -> {body}"
     raise UnsupportedJavaError(f"Cannot emit expression node {type(node).__name__}")
 

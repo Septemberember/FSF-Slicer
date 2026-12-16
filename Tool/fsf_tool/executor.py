@@ -339,7 +339,7 @@ class ConcolicExecutor:
         loop = self.loop_plans[node]
         if loop is None:
             return False
-        if isinstance(loop, tuple):
+        if isinstance(loop, invariant_sum.InvariantUpdate):
             return invariant_sum.apply(loop, state, self._record_condition, perf_counter_ns)
         names = {loop.index, *(name for name, _, _ in loop.effects)}
         if isinstance(loop.bound, str):

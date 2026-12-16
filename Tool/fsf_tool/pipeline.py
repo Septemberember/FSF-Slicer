@@ -74,7 +74,7 @@ def _domain(spec):
     }
 
 
-def analyze(java_path, fsf_path, output_dir, force=False, *, enumerate_paths=False):
+def analyze(java_path, fsf_path, output_dir, force=False):
     started = time.perf_counter()
     program, spec, validation = _load(java_path, fsf_path)
     if not validation.valid and not force:
@@ -86,7 +86,6 @@ def analyze(java_path, fsf_path, output_dir, force=False, *, enumerate_paths=Fal
     payload = {
         "tool": "FSF-Slicer-TBFV",
         "version": __version__,
-        "enumerate_paths": enumerate_paths,
         "program": str(Path(java_path).resolve()),
         "fsf": str(Path(fsf_path).resolve()),
         "method": program.method_name,
@@ -137,7 +136,7 @@ def analyze(java_path, fsf_path, output_dir, force=False, *, enumerate_paths=Fal
         original = None
         if original_engine:
             original = (
-                original_engine.verify(scenario, enumerate_paths=enumerate_paths)
+                original_engine.verify(scenario)
                 if compilation["ok"] is not False
                 else inconclusive(scenario.id, "ORIGINAL_COMPILE_FAILED: " + compilation["message"])
             )
@@ -148,7 +147,7 @@ def analyze(java_path, fsf_path, output_dir, force=False, *, enumerate_paths=Fal
             sliced = inconclusive(scenario.id, "SLICE_COMPILE_FAILED: " + slice_result.compile_message)
         else:
             sliced_program = parse_java(slice_result.output_path, spec.method)
-            sliced = TBFVEngine(sliced_program, spec).verify(scenario, enumerate_paths=enumerate_paths)
+            sliced = TBFVEngine(sliced_program, spec).verify(scenario)
         payload["sliced_results"][scenario.id] = scenario_to_dict(sliced)
         comparison = {"judgment_agreement": compare_judgments(original, sliced)}
         if original is not None and spec.config.check_preservation:

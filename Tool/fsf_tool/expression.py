@@ -12,7 +12,7 @@ import javalang
 import z3
 
 from .errors import ExpressionError, UnsupportedJavaError
-from .models import AnalysisConfig, VariableSpec, TYPE_LIMITS
+from .models import TYPE_LIMITS
 from .java_parser import JavaParser, walk_nodes
 
 INTEGER_TYPES = set(TYPE_LIMITS)

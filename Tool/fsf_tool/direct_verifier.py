@@ -183,6 +183,42 @@ def _concrete_witnesses(verifier, scenario, *, try_constants=False):
             continue
         yield values
     if try_constants:
+        if len(bounds) == 2 and all(lo is not None for lo, _ in bounds.values()):
+            offsets = []
+            for sub in walk_nodes(predicate):
+                if isinstance(sub, tree.Literal):
+                    v = evaluator.evaluate(sub, {})
+                    if type(v) is int and abs(v) > 1:
+                        offsets.extend((v, v + 1, v - 1))
+            for offset in dict.fromkeys(offsets):
+                for name in bounds:
+                    trial = {
+                        n: min(h, max(l, offset if n == name else 0)) for n, (l, h) in bounds.items()
+                    }
+                    key = tuple(trial.values())
+                    if key not in seen:
+                        seen.add(key)
+                        try:
+                            if evaluator.evaluate(predicate, trial) is True:
+                                yield trial
+                        except (FSFToolError, ArithmeticError):
+                            continue
+        if len(bounds) in (2, 3) and all(lo is not None for lo, _ in bounds.values()):
+            for base, variant in ((1, 2), (2, 1), (1, 0), (2, 0), (-1, 2)):
+                for name in bounds:
+                    trial = {
+                        key: min(hi, max(lo, variant if key == name else base))
+                        for key, (lo, hi) in bounds.items()
+                    }
+                    key = tuple(trial.values())
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    try:
+                        if evaluator.evaluate(predicate, trial) is True:
+                            yield trial
+                    except (FSFToolError, ArithmeticError):
+                        continue
         for literal in (node for node in walk_nodes(predicate) if isinstance(node, tree.Literal)):
             value = evaluator.evaluate(literal, {})
             if type(value) is not int:
@@ -233,6 +269,15 @@ def _total_integer_predicate(node):
         return not node.qualifier
     if isinstance(node, tree.Literal):
         return ExpressionEngine({}).kind(node) in INTEGER_TYPES | BOOLEAN_TYPES
+    if isinstance(node, tree.MethodInvocation):
+        return (
+            node.qualifier == "Math"
+            and node.member == "abs"
+            and len(node.arguments) == 1
+            and _total_integer_predicate(node.arguments[0])
+        )
+    if isinstance(node, tree.TernaryExpression):
+        return all(_total_integer_predicate(v) for v in (node.condition, node.if_true, node.if_false))
     if isinstance(node, tree.BinaryOperation) and node.operator in {"%", "/"}:
         divisor = node.operandr
         return (
@@ -269,6 +314,18 @@ def _total_integer_predicate(node):
     )
 
 
+def total_condition(predicate, types):
+    if _total_integer_predicate(predicate):
+        return True
+    from .decision_tree import GuardSpace, OutsideFragment, ALL
+
+    try:
+        _, domain = GuardSpace(types).boolean(predicate)
+        return domain == ALL
+    except OutsideFragment:
+        return False
+
+
 def verify_literal_return(verifier, scenario, started):
     body = verifier.program.method.body
     if (
@@ -295,7 +352,7 @@ def verify_literal_return(verifier, scenario, started):
             return None
         predicate = parse_expression(scenario.testing_condition)
         if (
-            not _total_integer_predicate(predicate)
+            not total_condition(predicate, verifier.types)
             or ExpressionEngine(verifier.types).kind(predicate) not in BOOLEAN_TYPES
         ):
             return None

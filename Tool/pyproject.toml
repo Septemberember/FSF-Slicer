@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fsf-slicer-tbfv"
-version = "2.2.0.dev5"
+version = "2.2.0.dev7"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "licenses/javalang.txt"]
@@ -19,4 +19,7 @@ dependencies = [
 fsf-tbfv = "fsf_tool.cli:main"
 
 [tool.setuptools]
-packages = ["fsf_tool"]
+packages = ["fsf_tool", "fsf_tool.corpus"]
+
+[tool.setuptools.package-data]
+"fsf_tool.corpus" = ["*.java"]

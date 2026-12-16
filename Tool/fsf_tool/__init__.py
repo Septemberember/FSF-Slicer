@@ -1,10 +1,10 @@
 import warnings
 
+from .models import AnalysisConfig, FunctionalScenario, FSFSpec
+
 warnings.filterwarnings(
     "ignore", message="pkg_resources is deprecated as an API.*", category=UserWarning
 )
 
-from .models import AnalysisConfig, FunctionalScenario, FSFSpec
-
 __all__ = ["AnalysisConfig", "FunctionalScenario", "FSFSpec"]
-__version__ = "2.2.0.dev5"
+__version__ = "2.2.0.dev7"

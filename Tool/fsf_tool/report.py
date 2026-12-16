@@ -100,7 +100,6 @@ def render_html(payload: dict[str, Any]) -> str:
     cards = []
     scenario_sections = []
     sliced_results = payload.get("sliced_results", {})
-    original_results = payload.get("original_results", {})
     slices = payload.get("slices", {})
     setup = html.escape(
         json.dumps(
@@ -131,7 +130,6 @@ def render_html(payload: dict[str, Any]) -> str:
         slice_info = slices.get(scenario_id, {})
         metrics = slice_info.get("slice_metrics", {})
         original_metrics = slice_info.get("original_metrics", {})
-        original = original_results.get(scenario_id)
         comparison = payload.get("comparison", {}).get(scenario_id, {})
         preservation = comparison.get("judgment_agreement", "not_compared")
         behavior = comparison.get("behavior", {}).get("status", "not_checked")

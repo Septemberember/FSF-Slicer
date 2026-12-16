@@ -5,16 +5,15 @@ import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 import javalang
-import z3
 
 from .expression import ExpressionEngine, collect_uses, domain_constraint, make_symbol, parse_expression
 from .java_frontend import JavaEmitter, JavaProgram, switch_suffix
 from .models import FSFSpec, FunctionalScenario
-from .pdg import PDGBuilder, ProgramDependenceGraph
+from .pdg import PDGBuilder
 from .pruning import BranchPruner
+from .affine_guards import scalar_dispatch
 from .immutable_loop import immutable_outer_guards
 from .interval_pruning import IntervalDispatch
 from .decision_tree import ReturnTree, forced_guard_path
@@ -23,6 +22,7 @@ from .ternary_return import specialize_ternary
 from .support import support_issues
 from .switch_return import finite_switch_return
 from .scalar_residual import scalar_residual
+from .signed_guard_return import signed_guard_return
 from .linear_declarations import LinearDeclarations
 from .java_parser import parse_compilation_unit, walk_nodes
 
@@ -60,7 +60,8 @@ class SliceResult:
 
 
 class FSFGuidedSlicer:
-    def __init__(self, program: JavaProgram, spec: FSFSpec) -> None:
+    def __init__(self, program: JavaProgram, spec: FSFSpec, *, preserve_structure=False) -> None:
+        self.preserve_structure = preserve_structure
         self.program = program
         self.spec = spec
         output_sources = {
@@ -96,13 +97,7 @@ class FSFGuidedSlicer:
             not self.support_issues
             and self.spec.config.slicing_mode == "fsf"
             and simple_outputs
-            and (
-                not self.direct_return
-                or (
-                    program.return_type == "boolean"
-                    and getattr(body[0].expression, "operator", None) not in ("&&", "||")
-                )
-            )
+            and (not self.direct_return or program.return_type == "boolean")
             and any(v.type in {"int", "long", "byte", "char", "short"} for v in spec.inputs.values())
         ):
             self.return_tree = ReturnTree.from_program(program)
@@ -461,7 +456,10 @@ class FSFGuidedSlicer:
         ):
             constant = finite_switch_return(self.program, scenario)
             if constant is None and not self.has_loop:
-                constant = scalar_residual(self.program, scenario)
+                if not self.preserve_structure:
+                    constant = signed_guard_return(self.program, self.spec, scenario, self.pdg.node_ids)
+                if constant is None:
+                    constant = scalar_residual(self.program, scenario)
         if (
             constant is None
             and self.has_branch
@@ -478,21 +476,37 @@ class FSFGuidedSlicer:
             and all(self.observable_sources[n] in {"return", "exception"} for n in output_vars)
         ):
             from .loop_return import loop_return
-            from .rectangular_sum import rectangular_sum
             from .char_scan import scan
+            from .rectangular_sum import rectangular_sum
+            from .repeated_addition import repeated_addition
+            from .bit_scan import bit_scan
+            from .progression import progression
 
-            constant = scan(self.program, self.spec, scenario, self.pdg.node_ids)
-            if constant is None:
-                constant = rectangular_sum(self.program, self.spec, scenario, self.pdg.node_ids)
+            for summarize in (progression, repeated_addition, rectangular_sum, bit_scan, scan):
+                args = self.program, self.spec, scenario, self.pdg.node_ids
+                if self.preserve_structure and summarize is rectangular_sum:
+                    constant = rectangular_sum(*args, retain_rows=True)
+                else:
+                    constant = summarize(*args)
+                if (
+                    self.preserve_structure
+                    and constant is not None
+                    and summarize in (progression, bit_scan)
+                    and not isinstance(constant[0][0].expression, javalang.tree.Literal)
+                ):
+                    constant = None
+                if constant is not None:
+                    break
             if constant is None:
                 constant = loop_return(self.program, scenario, self.pdg.node_ids)
             if constant is None:
                 constant = bounded_loop_return(self.program, self.spec, scenario, self.pdg.node_ids)
         if self.has_branch and self.spec.config.slicing_mode != "backward" and constant is None:
-            dispatch = (
-                self.interval_dispatch.run(scenario) if self.interval_dispatch is not None else None
-            )
-            if dispatch is not None:
+            scalar = scalar_dispatch(self.program, self.spec, scenario) if not self.has_loop else None
+            if scalar is not None:
+                pruned, proofs = scalar
+                removable = set()
+            elif (dispatch := self.interval_dispatch.run(scenario)) is not None:
                 pruned, proofs = dispatch
                 removable = self.interval_dispatch.removable_loop_initializers
             elif (native := forced_guard_path(self.program, scenario)) is not None:

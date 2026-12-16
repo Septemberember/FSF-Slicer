@@ -13,11 +13,9 @@ import z3
 from . import __version__
 from .errors import FSFToolError
 from .java_frontend import parse_java
-from .llm import suggest_fsf
-from .models import FSFSpec, SLICING_MODES
+from .models import SLICING_MODES
 from .pipeline import analyze, slice_only, verify_only, runtime_metadata, load_spec
-from .report import issues_to_dict, scenario_to_dict
-from .tbfv import TBFVEngine
+from .report import issues_to_dict
 from .validation import reconcile_spec, validate_fsf
 from .support import support_issues
 
@@ -58,20 +56,18 @@ def build_parser() -> argparse.ArgumentParser:
     init_cmd.add_argument("--method")
     init_cmd.add_argument("--output", required=True)
 
-    suggest_cmd = commands.add_parser(
-        "suggest-fsf", help="Optionally ask an OpenAI-compatible LLM to draft FSF YAML"
+    corpus = commands.add_parser(
+        "corpus", help="Build and verify trusted Java and FSF pairs using JDK 26"
     )
-    suggest_cmd.add_argument("--java", required=True)
-    suggest_cmd.add_argument("--method")
-    suggest_cmd.add_argument("--output", required=True)
-    suggest_cmd.add_argument("--model", required=True)
-    suggest_cmd.add_argument("--base-url", default="https://api.openai.com/v1")
-    suggest_cmd.add_argument("--api-key-env", default="FSF_LLM_API_KEY")
-    suggest_cmd.add_argument(
-        "--allow-llm",
-        action="store_true",
-        help="Required acknowledgement that source will be sent to the configured API",
-    )
+    source = corpus.add_mutually_exclusive_group(required=True)
+    source.add_argument("--dataset", type=Path)
+    source.add_argument("--java", type=Path)
+    corpus.add_argument("--fsf", type=Path, help="Text specification for --java")
+    corpus.add_argument("--output", type=Path, required=True)
+    corpus.add_argument("--workers", type=int, default=8)
+    corpus.add_argument("--repeats", type=int, default=10)
+    check_run = commands.add_parser("check-run", help="Check a saved corpus run and rebuild its reports")
+    check_run.add_argument("--output", type=Path, required=True)
 
     scan_cmd = commands.add_parser(
         "dataset-check",
@@ -159,13 +155,24 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if report.valid else 2
         elif args.command == "init-fsf":
             _init_fsf(args.java, args.method, args.output)
-        elif args.command == "suggest-fsf":
-            if not args.allow_llm:
-                raise FSFToolError(
-                    "Pass --allow-llm to confirm that the Java source may be sent to the configured API."
+        elif args.command == "corpus":
+            import os
+
+            if os.environ.get("PYTHONHASHSEED") != "0":
+                import subprocess
+
+                params = sys.argv[1:] if argv is None else argv
+                return subprocess.call(
+                    [sys.executable, "-m", "fsf_tool", *params],
+                    env={**os.environ, "PYTHONHASHSEED": "0"},
                 )
-            program = parse_java(args.java, args.method)
-            print(suggest_fsf(program, args.output, args.model, args.base_url, args.api_key_env))
+            from .corpus import run
+
+            run(args)
+        elif args.command == "check-run":
+            from .corpus.results import summarize
+
+            summarize(args.output.resolve())
         elif args.command == "dataset-check":
             result = _dataset_check(args.java_dir)
             output = json.dumps(result, ensure_ascii=False, indent=2)

@@ -5,10 +5,10 @@ from .interval_pruning import IntervalDispatch
 from .loop_summary import integer, member, plain, statements, update
 
 
-def _bounds(program, spec, scenario):
+def _bounds(program, spec, testing):
     dispatch = IntervalDispatch(program, spec, set())
     box = {k: effective_bounds(v, spec.config) for k, v in spec.inputs.items()}
-    todo = [parse_expression(scenario.testing_condition)]
+    todo = [testing]
     while todo:
         term = todo.pop()
         if isinstance(term, tree.BinaryOperation) and term.operator == "&&" and plain(term):
@@ -44,7 +44,7 @@ def _declaration(s, initial):
             return d.name
 
 
-def _axis(s):
+def _axis(s, multiple=False):
     if not isinstance(s, tree.ForStatement) or not isinstance(s.control, tree.ForControl):
         return None
     ctrl = s.control
@@ -62,8 +62,8 @@ def _axis(s):
     if not index or update(ctrl.update[0]) != (index, 1) or member(cond.operandl) != index:
         return None
     body = statements(s.body)
-    if len(body) == 1:
-        return index, start, member(cond.operandr), body[0]
+    if body and (multiple or len(body) == 1):
+        return index, start, member(cond.operandr), body if multiple else body[0]
 
 
 def _weight(node, acc, i, j):
@@ -89,7 +89,7 @@ def _weight(node, acc, i, j):
         return expr.operator
 
 
-def rectangular_sum(program, spec, scenario, node_ids):
+def rectangular_sum(program, spec, scenario, node_ids, *, retain_rows=False):
     body = program.method.body
     if (
         len(body) not in (3, 4)
@@ -107,7 +107,7 @@ def rectangular_sum(program, spec, scenario, node_ids):
     if not outer:
         return None
     i, a, n, nested = outer
-    inner = _axis(nested)
+    inner = _axis(nested, multiple=True)
     if not inner:
         return None
     j, b, m, step = inner
@@ -120,14 +120,17 @@ def rectangular_sum(program, spec, scenario, node_ids):
         or (triangular and not (a == b == 1))
     ):
         return None
-    weight = _weight(step, acc, i, j)
-    if not weight:
+    weight = _weight(step[0], acc, i, j) if len(step) == 1 else None
+    if not weight and (
+        triangular or not isinstance(step[0], (tree.IfStatement, tree.VariableDeclaration))
+    ):
         return None
     from .immutable_loop import pure_syntax
 
-    if not pure_syntax(parse_expression(scenario.testing_condition)):
+    testing = parse_expression(scenario.testing_condition)
+    if not pure_syntax(testing):
         return None
-    box, dispatch = _bounds(program, spec, scenario)
+    box, dispatch = _bounds(program, spec, testing)
     if any(not 0 <= lo <= hi <= 32 for lo, hi in box.values()):
         return None
     if len(body) == 4:
@@ -156,9 +159,29 @@ def rectangular_sum(program, spec, scenario, node_ids):
             "-": f"{n} * {m} * ({rr} - {cc}) / 2",
             "*": f"({n} * {rr} / 2) * ({m} * {cc} / 2)",
         }
-    if weight not in forms:
+    if weight is None:
+        from .grid_weights import filtered_sum
+
+        value = filtered_sum(step, acc, (i, a, n), (j, b, m), testing, box)
+        if value is None:
+            return None
+        weight = "filtered"
+    elif weight in forms:
+        value = forms[weight]
+    else:
         return None
-    value = forms[weight]
+    from .grid_weights import zero_factor
+    from .immutable_loop import necessary_conjuncts
+
+    extents = {n} if triangular else {n, m}
+    if any(zero_factor(t, extents) for t in necessary_conjuncts(testing)):
+        value = "0"
+    if retain_rows and weight == "filtered" and value != "0":
+        from .row_sums import specialize_rows
+
+        partial = specialize_rows(body, acc, (i, a, n), (j, b, m), step, testing, box, node_ids)
+        if partial is not None:
+            return partial
     result = tree.ReturnStatement(expression=parse_expression(value))
     origins = {id(x) for stmt in body[-3:] for _, x in stmt if id(x) in node_ids}
     return (
@@ -171,6 +194,6 @@ def rectangular_sum(program, spec, scenario, node_ids):
             bounds=box,
             expression=value,
             result="equivalent_on_scenario",
-            evidence="Unit stride over extents in [0,32]. A pure int increment per cell and zero initial sum. No int overflow.",
+            evidence="Unit stride over extents in [0,32]. Finite sums of pure int cell updates, with additive weights interpreted modulo 2^32.",
         ),
     )
