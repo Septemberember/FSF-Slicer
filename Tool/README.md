@@ -5,8 +5,6 @@ Generate Java slices and verify them against functional scenarios.
 Run from `Tool/` with Python and JDK 26. Use only trusted Java files.
 
 ```sh
-python -m pip install javalang PyYAML z3-solver
-python -m fsf_tool corpus --dataset ../FSF-Slicer-Dataset --output ../run
 python -m fsf_tool check-run --output ../run
 ```
 
