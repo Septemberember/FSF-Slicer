@@ -43,7 +43,7 @@ def verify_inventory(root):
     check(not read(root / "runs/finish.json")["failures"], "Incomplete experiment")
     check(
         protocol["engine"] == code_hashes(),
-        "Engine does not match the measured version",
+        "Source files have changed since the run",
     )
     check(
         protocol["repeats"] >= 1 and protocol["workers"] >= 1,
@@ -337,7 +337,7 @@ def summarize(root):
     dist = Counter(tuple(r[s + "_" + k] for s in SIDES for k in VERDICTS) for r in results)
     intervals = bootstrap(results)
     summary = dict(
-        version=protocol["version"],
+        tool=protocol["tool"],
         repeats=protocol["repeats"],
         pairs=len(observations),
         groups=groups,

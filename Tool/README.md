@@ -1,14 +1,38 @@
-# FSF-Slicer 2.2.0.dev7
+# FSF-Slicer
 
-Use Python 3.12 and JDK 26 with `java` and `javac` on your path. In a virtual environment, run these commands from the repository root.
+Generate Java slices and verify them against functional scenarios.
+
+Run from `Tool/` with Python and JDK 26. Use only trusted Java files.
 
 ```sh
-python -m pip install ./Tool
-fsf-tbfv doctor
-fsf-tbfv corpus --dataset FSF-Slicer-Dataset --output run --workers 8 --repeats 10
-fsf-tbfv check-run --output run
+python -m pip install javalang PyYAML z3-solver
+python -m fsf_tool corpus --dataset ../FSF-Slicer-Dataset --output ../run
+python -m fsf_tool check-run --output ../run
 ```
 
-Use a fresh output directory and trusted inputs. The corpus command compiles and runs Java code. See `run/report/tasks.csv` for scenario results and `run/report/summary.json` for totals. Use `fsf-tbfv --help` for single-program commands.
+<details>
+<summary>MIT License</summary>
 
-The archived Dev5 results require the original source hashes. Run the [archive checks](https://github.com/Septemberember/FSF-Slicer/blob/4c97e8fbda362378452173957e2728b33ced2718/REPRODUCIBILITY.md#check-the-saved-records) in a checkout of commit `4c97e8f`.
+Copyright (c) 2026 FSF-Slicer contributors
+
+Copyright (c) 2013 Christopher Thunes
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+</details>

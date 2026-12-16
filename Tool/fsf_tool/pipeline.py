@@ -10,7 +10,7 @@ import tempfile
 import time
 
 import z3
-from . import __version__
+from . import TOOL_NAME
 from .errors import FSFValidationError
 from .expression import effective_bounds
 from .java_frontend import parse_java
@@ -84,8 +84,7 @@ def analyze(java_path, fsf_path, output_dir, force=False):
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
     payload = {
-        "tool": "FSF-Slicer-TBFV",
-        "version": __version__,
+        "tool": TOOL_NAME,
         "program": str(Path(java_path).resolve()),
         "fsf": str(Path(fsf_path).resolve()),
         "method": program.method_name,

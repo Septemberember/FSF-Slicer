@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from . import TOOL_NAME
 from .models import ScenarioResult, ValidationIssue
 from .slicer import SliceResult
 
@@ -89,7 +90,7 @@ def write_reports(payload: dict[str, Any], output_dir: str | Path) -> tuple[Path
 
 
 def render_html(payload: dict[str, Any]) -> str:
-    title = html.escape(Path(payload.get("program", "FSF-TBFV report")).name)
+    title = html.escape(Path(payload.get("program", "Report")).name)
     validation_rows = (
         "".join(
             f"<tr><td>{_e(item['severity'])}</td><td>{_e(item['code'])}</td><td>{_e(item['message'])}</td><td><code>{_e(json.dumps(item.get('counterexample'), ensure_ascii=False))}</code></td></tr>"
@@ -144,7 +145,7 @@ def render_html(payload: dict[str, Any]) -> str:
         )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · FSF-Slicer-TBFV</title>
+<title>{title} · {TOOL_NAME}</title>
 <style>
 :root{{--ink:#172033;--muted:#5d687c;--paper:#f4f7fb;--card:#fff;--line:#dbe3ef;--accent:#3157d5;--good:#147d64;--warn:#b46a00;--bad:#be3345}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere}}*{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}}main{{max-width:1200px;margin:0 auto;padding:36px 24px 72px}}h1{{font-size:32px;margin:0}}h2{{margin-top:42px}}.lede{{color:var(--muted);margin:6px 0 24px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}}.card,section{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 18px #25365a0a}}section{{overflow:auto}}table{{width:100%;border-collapse:collapse;margin-top:14px}}th,td{{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}}code{{white-space:pre-wrap;word-break:break-word;font-size:12px}}.badge{{display:inline-block;padding:3px 8px;border-radius:999px;background:#e8edf9}}.sound,.complete{{background:#dff5ed;color:var(--good)}}.unsound,.incomplete{{background:#fde4e7;color:var(--bad)}}.locally_sound,.inconclusive{{background:#fff0d5;color:var(--warn)}}

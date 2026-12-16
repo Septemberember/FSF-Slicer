@@ -7,4 +7,4 @@ warnings.filterwarnings(
 )
 
 __all__ = ["AnalysisConfig", "FunctionalScenario", "FSFSpec"]
-__version__ = "2.2.0.dev7"
+TOOL_NAME = "FSF-Slicer"

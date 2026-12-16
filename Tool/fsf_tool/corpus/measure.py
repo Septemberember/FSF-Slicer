@@ -12,8 +12,7 @@ from time import perf_counter_ns as now
 
 import z3
 
-import fsf_tool
-
+from .. import TOOL_NAME
 from . import constructor
 from .compile import compile_all
 from .inputs import HERE, check, code_hashes, dump, lines, read, sha
@@ -49,7 +48,7 @@ def prepare(root, classes, workers, repeats, budget):
         items.append((root, classes, f, r, code, repeats, budget))
     random.Random(2026).shuffle(items)
     protocol = dict(
-        version=fsf_tool.__version__,
+        tool=TOOL_NAME,
         started=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         os=platform.platform(),
         cpu_count=os.cpu_count(),

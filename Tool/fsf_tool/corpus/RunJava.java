@@ -100,7 +100,7 @@ public final class RunJava {
         ClassModel cls=api.parse(data);
         ClassDesc recorder=ClassDesc.of("RunJava");
         int[] index={0};
-        byte[] version=api.transformClass(cls,ClassTransform.transformingMethodBodies(
+        byte[] tracedBytes=api.transformClass(cls,ClassTransform.transformingMethodBodies(
             m->m.methodName().equalsString(method.getName()), (b,element)->{
 
                 if (instructions && element instanceof Instruction) {
@@ -112,7 +112,7 @@ public final class RunJava {
                     b.ldc(marker.line()-1).invokestatic(recorder,"record",MethodTypeDesc.of(ConstantDescs.CD_void,ConstantDescs.CD_int));
                 }
             }));
-        Method traced=new Isolated().materialize(version).getDeclaredMethod(method.getName(),method.getParameterTypes());
+        Method traced=new Isolated().materialize(tracedBytes).getDeclaredMethod(method.getName(),method.getParameterTypes());
         traced.setAccessible(true);
         return traced;
     }

@@ -4,13 +4,13 @@ import argparse
 import json
 import shutil
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
-import javalang
 import yaml
 import z3
 
-from . import __version__
+from . import TOOL_NAME
 from .errors import FSFToolError
 from .java_frontend import parse_java
 from .models import SLICING_MODES
@@ -22,9 +22,8 @@ from .support import support_issues
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="fsf-tbfv", description="FSF-guided Java slicing and testing-based formal verification"
+        prog=TOOL_NAME, description="FSF-guided Java slicing and testing-based formal verification"
     )
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     analyze_cmd = commands.add_parser(
@@ -184,10 +183,10 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 json.dumps(
                     {
-                        "tool_version": __version__,
+                        "tool": TOOL_NAME,
                         "python": sys.version.split()[0],
                         "z3": z3.get_version_string(),
-                        "javalang": getattr(javalang, "__version__", "0.13.0"),
+                        "javalang": version("javalang"),
                         "javac": shutil.which("javac"),
                         "ready": runtime["javac"].startswith("javac "),
                         "environment": runtime,
