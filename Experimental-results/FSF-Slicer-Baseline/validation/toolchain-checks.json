@@ -4,7 +4,7 @@
   "java_version_for_fresh_projection": "OpenJDK 26",
   "native_slicer4j_revision": "68f415a3d5cf8731dc2e43a83ffe14af376c887a",
   "java_slicer_revision": "8ecbf79b6fa5d8f662f9115b5752f0996143b623",
-  "archived_fsf_revision": "5787bbd0adba5e014d0e68ea1e18b572aab41a6c",
+  "archived_fsf_revision": "withheld for anonymous review",
   "binaries": [
     {
       "path_under_toolchain_root": "baseline-javaslicer/sdg-cli-1.3.1.jar",
