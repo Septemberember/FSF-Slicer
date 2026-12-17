@@ -1,7 +1,21 @@
 # JavaSlicer baseline
 
-JavaSlicer computes static backward slices from the return statements of each target method.
+This baseline uses the [official JavaSlicer 1.3.1 release](https://github.com/mistupv/JavaSlicer/releases/tag/1.3.1). The two FSF-Slicer adapters in [scripts/static-native](scripts/static-native/) slice from all return statements in a target method and format the resulting Java source.
 
-The [JavaSlicer replay summary](validation/jvm-replay/summary.json) covers 740 tasks. The [three-method comparison](../FSF-Slicer-Baseline/validation/cohort-replay/paired_checks.jsonl) covers 570 shared tasks.
+## Run an example
 
-To regenerate the slices, run `python Experimental-results/FSF-Slicer-JavaSlicer/scripts/rerun_static.py --output static-run` from the repository root with a new output directory. See the [slicing criterion](criteria-and-inputs/criterion.json), [validation inputs](criteria-and-inputs/frozen-validation-inputs.jsonl) and [source revisions](upstream/UPSTREAM-SOURCES.md).
+From this directory, use JDK 17 or later and a POSIX shell.
+
+```sh
+jar=upstream/releases/1.3.1/sdg-cli.jar
+src=../../FSF-Slicer-Dataset/Branched3/AbsSeq_Mutant1/AbsSeq_Mutant1.java
+out=$(mktemp -d)
+javac -proc:none -cp "$jar" -d "$out/classes" scripts/static-native/*.java
+java -cp "$out/classes:$jar" FullSourceTools jsysdg "$src" Abs "$out/raw" "$out/graph"
+java -cp "$out/classes:$jar" CanonicalSource "$out/raw/AbsSeq_Mutant1.java" "$out/slice/AbsSeq_Mutant1.java"
+cat "$out/slice/AbsSeq_Mutant1.java"
+```
+
+For the standalone CLI, run `java -jar upstream/releases/1.3.1/sdg-cli.jar --help`. See the [author guide](upstream/releases/1.3.1/README.md), [release source](upstream/releases/1.3.1/JavaSlicer-1.3.1.zip), [license](upstream/releases/1.3.1/LICENSE) and [Wiki](upstream/JavaSlicer.wiki/). The [develop snapshot](upstream/JavaSlicer-develop-8ecbf79.zip) includes additional examples and is separate from the release JAR.
+
+For historical slices and validation records, use the [complete archived baseline snapshot](https://github.com/Septemberember/FSF-Slicer/tree/5fe6163dfbd9b901e3622a81dc728f67f05bdd38/Experimental-results). Run `python3 Experimental-results/verify_baselines.py` from that snapshot’s repository root.
