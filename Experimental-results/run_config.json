@@ -5,7 +5,7 @@
   "solver": {
     "z3-solver": "4.12.2.0",
     "random_seed": 0,
-    "timeout_ms_per_query": 2000
+    "timeout_ms_per_query": 10000
   },
   "max_paths_per_task": 128,
   "max_loop_iterations_per_execution": 128,
