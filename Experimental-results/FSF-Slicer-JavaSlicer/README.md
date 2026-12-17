@@ -17,5 +17,3 @@ cat "$out/slice/AbsSeq_Mutant1.java"
 ```
 
 For the standalone CLI, run `java -jar upstream/releases/1.3.1/sdg-cli.jar --help`. See the [author guide](upstream/releases/1.3.1/README.md), [release source](upstream/releases/1.3.1/JavaSlicer-1.3.1.zip), [license](upstream/releases/1.3.1/LICENSE) and [Wiki](upstream/JavaSlicer.wiki/). The [develop snapshot](upstream/JavaSlicer-develop-8ecbf79.zip) includes additional examples and is separate from the release JAR.
-
-For historical slices and validation records, use the [complete archived baseline snapshot](https://github.com/Septemberember/FSF-Slicer/tree/5fe6163dfbd9b901e3622a81dc728f67f05bdd38/Experimental-results). Run `python3 Experimental-results/verify_baselines.py` from that snapshot’s repository root.
