@@ -1,5 +1,7 @@
 # JavaSlicer baseline
 
-JavaSlicer 1.3.1 computes static backward slices from the return statements of the target method. The [static rerun](validation/static-rerun/task-results.jsonl) lists 941 tasks. It reproduced 938 slices byte for byte and compiled all 938. Three tasks lacked a slice in both runs.
+JavaSlicer computes static backward slices from the return statements of each target method. Of 941 [archived tasks](validation/static-rerun/task-results.jsonl), the rerun reproduced 938 [slices](reconstructed-slices/) byte for byte and compiled all 938. The other three tasks had no slice in either run.
 
-The [historical JVM summary](validation/jvm-replay/summary.json) reports 740 tasks. The retained [three-method replay records](../FSF-Slicer-Baseline/validation/cohort-replay/paired_checks.jsonl) support task-level checks for 570. Run [verify_baselines.py](../verify_baselines.py) with Python 3.12 to verify the archived files and recorded JVM observations.
+The [JavaSlicer replay summary](validation/jvm-replay/summary.json) covers 740 tasks. The [three-method comparison](../FSF-Slicer-Baseline/validation/cohort-replay/paired_checks.jsonl) covers 570 shared tasks.
+
+To regenerate the slices, run `python Experimental-results/FSF-Slicer-JavaSlicer/scripts/rerun_static.py --output static-run` from the repository root with a new output directory. See the [slicing criterion](criteria-and-inputs/criterion.json), [validation inputs](criteria-and-inputs/frozen-validation-inputs.jsonl) and [source revisions](upstream/UPSTREAM-SOURCES.md).

@@ -1,22 +1,15 @@
 # Experimental results
 
-This directory contains the summaries in Tables 2–4 of the paper, along with two manifests indexing the workbook records.
+The [program manifest](program_manifest.csv) lists 250 Java programs. The [task manifest](task_manifest.csv) pairs each program with its functional scenarios, giving 740 tasks. Use `program_id` to join the manifests and `task_id` to match rows across workbooks.
 
-The RQ1 workbook corresponds to Table 2 on program scale. It gives original and slice counts for lines of code, executable statements, and cyclomatic complexity, with slice-to-original ratios for FSF-Slicer, Slicer4J, and JavaSlicer. [rq1.xlsx](rq1.xlsx)
+| Paper | Workbook | Contents |
+| --- | --- | --- |
+| Table 2 | [Program size](rq1.xlsx) | Lines of code, executable statements and cyclomatic complexity for the original programs and slices from FSF-Slicer, Slicer4J and JavaSlicer |
+| Table 3 | [Verification time](rq2.xlsx) | Ten paired measurements per task in milliseconds, indexed by `task_id` and `repeat`. Slice totals include construction. |
+| Table 4 | [Verification results](rq3.xlsx) | Soundness and completeness judgments matched conclusively for 718 tasks. Both analyses were inconclusive for the remaining 22. |
 
-The RQ2 workbook contains ten paired timing records per task in milliseconds. Table 3 includes slice construction in the sliced-route total. Subtracting dynamic execution, path derivation, and SMT solving from `slice_total_ms` gives `slice_unitemized_ms`, which combines construction and other overhead. [rq2.xlsx](rq2.xlsx)
+## Supporting checks
 
-The RQ3 workbook corresponds to Table 4 on preservation of verification results. It pairs the soundness and completeness judgments for the original program and its slice. Of the 740 tasks, 718 have definite judgments in both cases and 22 are inconclusive. [rq3.xlsx](rq3.xlsx)
+The [Slicer4J](FSF-Slicer-Baseline/) and [JavaSlicer](FSF-Slicer-JavaSlicer/) records cover 570 shared replay tasks. A separate [JVM replay](Independent-JVM-Verification/) compares 159 scenarios. These checks use their own inputs and task IDs and do not reproduce all 740 workbook rows.
 
-The program manifest lists 250 program IDs, their categories, and scenario counts. The task manifest lists 740 tasks, one per program and scenario pair. [Program manifest](program_manifest.csv) · [Task manifest](task_manifest.csv)
-
-Use `task_id` to match records across workbooks and `program_id` to link the two manifests. The combination of `task_id` and `repeat` identifies a single row in RQ2.
-
-## Separate execution records
-
-- [FSF-Slicer 2.2.0.dev5](Current-tool/) includes 740 build records and ten paired runs for each of 642 scenarios. The [verification command](../REPRODUCIBILITY.md#check-the-saved-records) reads `records.zip` directly.
-- [JVM replay](Independent-JVM-Verification/) covers 159 scenarios using archived 2.0.1 slices.
-- [Baseline checks](verify_baselines.py) cover 570 archived tasks with FSF, [Slicer4J](FSF-Slicer-Baseline/) and [JavaSlicer](FSF-Slicer-JavaSlicer/).
-- [Dev3 diagnostics](FSF-Slicer-Dev3-Diagnostic-Cases/) document 22 validation and support cases before verification.
-
-These records have their own task identifiers and input domains. They do not establish a task-by-task link to the workbook rows or independently verify the reported totals for 740 tasks.
+From the repository root, run `python Experimental-results/verify_baselines.py` to check the archived baseline records. The [full snapshot](https://github.com/Septemberember/FSF-Slicer/tree/940cdb330970c15bd26c66561e8107808438f28a/Experimental-results) includes earlier runs, diagnostics and third-party source copies. [Download the snapshot](https://github.com/Septemberember/FSF-Slicer/archive/940cdb330970c15bd26c66561e8107808438f28a.zip).
