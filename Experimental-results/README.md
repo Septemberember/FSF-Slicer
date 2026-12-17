@@ -10,6 +10,6 @@ The [program manifest](program_manifest.csv) lists 250 Java programs. The [task 
 
 ## Supporting checks
 
-The [Slicer4J](FSF-Slicer-Baseline/) and [JavaSlicer](FSF-Slicer-JavaSlicer/) records cover 570 shared replay tasks. A separate [JVM replay](Independent-JVM-Verification/) compares 159 scenarios. These checks use their own inputs and task IDs and do not reproduce all 740 workbook rows.
+The [Slicer4J](FSF-Slicer-Baseline/) and [JavaSlicer](FSF-Slicer-JavaSlicer/) records cover 570 shared replay tasks. A separate [JVM replay](Independent-JVM-Verification/) compares 159 scenarios.
 
-From the repository root, run `python Experimental-results/verify_baselines.py` to check the archived baseline records. The [full snapshot](https://github.com/Septemberember/FSF-Slicer/tree/940cdb330970c15bd26c66561e8107808438f28a/Experimental-results) includes earlier runs, diagnostics and third-party source copies. [Download the snapshot](https://github.com/Septemberember/FSF-Slicer/archive/940cdb330970c15bd26c66561e8107808438f28a.zip).
+From the repository root, run `python Experimental-results/verify_baselines.py` to check the archived baseline records.
