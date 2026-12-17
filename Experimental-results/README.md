@@ -16,7 +16,7 @@ The [task mapping](experiment_task_mapping.xlsx) links each scenario to its line
 
 [timing_raw.jsonl](timing_raw.jsonl) contains 7,400 paired records. Match each record to Table 3 by `task_id` and `repeat`. For each side, subtract `start_ms` from `end_ms` to get the total in milliseconds. The file does not report slice construction time separately.
 
-The [unsoundness witnesses](witnesses/unsound.jsonl) cover 186 tasks and the [incompleteness witnesses](witnesses/incomplete.jsonl) cover 295. Of these, 86 tasks appear in both files. The numbers in the witnesses encode inputs and outputs in the verdict masks. They cannot be passed directly to the Java methods as test cases.
+The [review records](witnesses/review.jsonl) cover 425 tasks. For each of these tasks, `review_line` in `verdicts.jsonl` gives the corresponding line number, starting at 1. The `retired_only` field preserves earlier encodings for 186 tasks labeled unsound and 295 labeled incomplete, with 86 tasks in both groups. These encodings cannot be used directly as Java test inputs.
 
 ## Supporting checks
 
