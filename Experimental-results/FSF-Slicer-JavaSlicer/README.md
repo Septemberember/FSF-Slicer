@@ -1,6 +1,6 @@
 # JavaSlicer baseline
 
-JavaSlicer computes static backward slices from the return statements of each target method. Of 941 [archived tasks](validation/static-rerun/task-results.jsonl), the rerun reproduced 938 [slices](reconstructed-slices/) byte for byte and compiled all 938. The other three tasks had no slice in either run.
+JavaSlicer computes static backward slices from the return statements of each target method.
 
 The [JavaSlicer replay summary](validation/jvm-replay/summary.json) covers 740 tasks. The [three-method comparison](../FSF-Slicer-Baseline/validation/cohort-replay/paired_checks.jsonl) covers 570 shared tasks.
 
