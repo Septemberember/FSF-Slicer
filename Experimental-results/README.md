@@ -1,5 +1,7 @@
 # Experimental results
 
+[run_config.json](run_config.json) records the experimental environment, input and output bounds policy, solver settings and analysis limits.
+
 The [program manifest](program_manifest.csv) lists 250 Java programs. The [task manifest](task_manifest.csv) pairs each program with its functional scenarios, giving 740 tasks. Use `program_id` to join the manifests and `task_id` to match rows across workbooks.
 
 | Paper | Workbook | Contents |

@@ -4,7 +4,7 @@ This replay compares 62 Java programs with their archived FSF-Slicer slices acro
 
 Both soundness and completeness matched the archived TBFV judgments in [148 scenarios]. The replay uses the archived TBFV results, including the `fresh_tbfv_*` fields.
 
-Run the [replay package] from the repository root with Python 3.12, JDK 26 and new output directories.
+Use the Python and OpenJDK versions in [run_config.json](../run_config.json). Run the [replay package] from the repository root with new output directories.
 
 ```sh
 python -m zipfile -e Experimental-results/Independent-JVM-Verification/jvm_replay.zip jvm-replay

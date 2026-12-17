@@ -1,10 +1,10 @@
 # JavaSlicer baseline
 
-This baseline uses the [official JavaSlicer 1.3.1 release](https://github.com/mistupv/JavaSlicer/releases/tag/1.3.1). The two FSF-Slicer adapters in [scripts/static-native](scripts/static-native/) slice from all return statements in a target method and format the resulting Java source.
+Use the [official JavaSlicer release](https://github.com/mistupv/JavaSlicer/releases/tag/1.3.1) and OpenJDK version specified in [run_config.json](../run_config.json). The two FSF-Slicer adapters in [scripts/static-native](scripts/static-native/) slice from all return statements in a target method and format the resulting Java source.
 
 ## Run an example
 
-From this directory, use JDK 17 or later and a POSIX shell.
+Run this standalone example from this directory in a POSIX shell. It requires JDK 17 or later.
 
 ```sh
 jar=upstream/releases/1.3.1/sdg-cli.jar

@@ -2,7 +2,7 @@
 
 Generate Java slices and verify them against functional scenarios.
 
-Run from `Tool/` with Python and JDK 26. Use only trusted Java files.
+Use the Python and OpenJDK versions in [run_config.json](../Experimental-results/run_config.json). Run commands from `Tool/` and use only trusted Java files.
 
 ```sh
 python -m fsf_tool check-run --output ../run
