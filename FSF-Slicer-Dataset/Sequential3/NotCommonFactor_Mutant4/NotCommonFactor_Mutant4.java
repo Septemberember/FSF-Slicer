@@ -1,5 +1,4 @@
 // This file provides a simple predicate utility used in mutation analysis.
-// It intentionally preserves existing logic while exposing the structure for testing.
 
 public class NotCommonFactor_Mutant4 {
 

@@ -6,8 +6,4 @@ public class DivisorGame_Mutant3 {
         return n % 3 == 0;
     }
     
-    // The following lines are intentionally added as non-functional comments
-    // to increase line count without altering behavior.
-    // This class provides a minimal divisibility check.
-    // No changes to logic; just documentation lines.
 }

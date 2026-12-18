@@ -7,7 +7,6 @@ public class FizzBuzz_Mutant1 {
         if (n % 3 == 0) {
             res += 5; // change from 3 to 5
         }
-        // Add 5 for divisibility by 5, preserving original mutation behavior.
         if (n % 5 == 0) {
             res += 5;
         }

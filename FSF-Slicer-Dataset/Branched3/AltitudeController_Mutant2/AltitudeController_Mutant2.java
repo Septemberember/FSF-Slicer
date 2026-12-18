@@ -1,5 +1,3 @@
-// Auto-generated mutant: minimal commentary added for readability
-// This variant preserves behavior; only comments and blanks added
 //
 public class AltitudeController_Mutant2 {
     public static int altitudeController(int currentHeight,int targetHeight) {

@@ -2,7 +2,6 @@ public class ChangeCase_Mutant1 {
     // Utility class for character case transformation (simplified).
 
     public static char changeCase(char c) {
-        // Initialize placeholder before branching.
         char result = ' ';
         // Decide handling based on input range.
         if (c < 'a') {

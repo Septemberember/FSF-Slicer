@@ -1,6 +1,5 @@
 public class IsCommonFactorBranch_Mutant2 {
     // Utility holder for common factor checks.
-    // Documents behavior of isCommonFactor without altering code.
 
     // The isCommonFactor method determines if either input is not divisible by 'factor'.
     public static boolean isCommonFactor (int a, int b, int factor) {

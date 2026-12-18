@@ -1,6 +1,5 @@
 public class LeapYear_Mutant2 {
     // A utility that determines leap years using a straightforward, nested structure.
-    // This class preserves the original control flow while adding commentary.
     // The logic is intentionally explicit rather than optimized.
 
     public static boolean isLeapYear(int year) {

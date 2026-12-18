@@ -1,5 +1,3 @@
-// Integer square root via binary search (comment header)
-// This file preserves existing logic and adds commentary only.
 
 public class MySqrt_Mutant4 {
     // Binary search to find the floor of the square root.

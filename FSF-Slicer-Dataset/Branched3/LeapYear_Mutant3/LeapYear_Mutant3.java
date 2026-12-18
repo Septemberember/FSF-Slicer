@@ -2,8 +2,6 @@ public class LeapYear_Mutant3 {
     // LeapYear_Mutant3: leap year evaluation utility
     // This class exposes a single static method for year-based leap calculation.
     // The visible logic follows the conventional Gregorian rule set.
-    // Mutant variant intentionally keeps the nested conditional structure.
-    // The added lines are non-executable and serve documentation purposes.
 
     public static boolean isLeapYear(int year) {
         boolean leap = false;

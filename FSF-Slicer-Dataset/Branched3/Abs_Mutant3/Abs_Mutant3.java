@@ -15,6 +15,5 @@ public class Abs_Mutant3 {
 
         // End of the mutated demonstration.
     }
-    // Additional comments for clarity and future maintenance.
 
 }

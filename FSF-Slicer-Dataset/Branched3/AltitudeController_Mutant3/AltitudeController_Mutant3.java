@@ -1,7 +1,5 @@
 public class AltitudeController_Mutant3 {
  
-    // This variant adds verbose inline commentary to aid review
-    // while preserving original logic of height-based control.
     
     public static int altitudeController(int currentHeight,int targetHeight) {
         int error = targetHeight - currentHeight;

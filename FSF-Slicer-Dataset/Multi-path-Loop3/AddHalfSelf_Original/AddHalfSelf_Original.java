@@ -3,7 +3,6 @@ public class AddHalfSelf_Original{
     // The final result is x plus or minus the count depending on sign.
     // Design note: counts even numbers from |x| down to 1.
     // The resulting delta is then applied with the sign of x.
-    // Additional commentary for readability
     // This function is intentionally straightforward: it counts evens
     // and applies the delta respecting the input sign.
     public static int addHalfSelf(int x){
