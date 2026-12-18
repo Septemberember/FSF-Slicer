@@ -4,7 +4,7 @@ import csv
 import json
 import subprocess
 import tempfile
-from collections import Counter, defaultdict
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
@@ -38,9 +38,12 @@ def recount(path, method):
         )
     )
     cc = 1 + sum(
-        kinds[k] for k in ("IfStatement", "ForStatement", "WhileStatement", "DoStatement", "CatchClause")
+        kinds[k]
+        for k in ("IfStatement", "ForStatement", "WhileStatement", "DoStatement", "CatchClause")
     )
-    cc += sum(isinstance(n, javalang.tree.BinaryOperation) and n.operator in {"&&", "||"} for n in nodes)
+    cc += sum(
+        isinstance(n, javalang.tree.BinaryOperation) and n.operator in {"&&", "||"} for n in nodes
+    )
     cc += sum(bool(n.case) for n in nodes if isinstance(n, javalang.tree.SwitchStatementCase))
     return dict(zip(FIELDS, (loc, es, cc)))
 
@@ -56,7 +59,8 @@ def compile_jobs(jobs, workers):
         def run_chunk(idx):
             manifest = tmp / f"{idx}.tsv"
             manifest.write_text(
-                "".join(f"{src}\t{classes}\n" for src, classes in jobs[idx::workers]), encoding="utf-8"
+                "".join(f"{src}\t{classes}\n" for src, classes in jobs[idx::workers]),
+                encoding="utf-8",
             )
             subprocess.run(
                 [
@@ -125,21 +129,17 @@ def emit(inventory, out):
 
 
 def finalize(rows, inventory, out, jobs):
-    groups = defaultdict(list)
-    by_family = defaultdict(list)
     for row in rows:
-        for side, path in (("original", row["relative_original"]), ("slice", row["relative_slice"])):
+        for side, path in (
+            ("original", row["relative_original"]),
+            ("slice", row["relative_slice"]),
+        ):
             classes = (out / path).parent / "classes"
             files = sorted(classes.rglob(row["java_class"] + ".class"))
             if len(files) != 1:
                 raise ValueError(f"Expected one type {row['java_class']} in {classes}")
             row[side + "_class_sha256"] = sha(files[0])
         row["state"] = "compiled"
-        groups["all"].append(row)
-        groups[row["category"]].append(row)
-        by_family[row["program_id"]].append(row)
-    for key, subset in by_family.items():
-        dump(out / Path(key).with_suffix("") / "build.json", subset)
     records = out / "tasks.jsonl"
     records.write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
@@ -154,24 +154,6 @@ def finalize(rows, inventory, out, jobs):
             for a in ("original", "slice"):
                 flat.update({f"{a}_{k}": v for k, v in row[a + "_metrics"].items()})
             writer.writerow(flat)
-    summary = {}
-    for label, subset in groups.items():
-        stats = {}
-        for k in FIELDS:
-            values = [
-                r["slice_metrics"][k] / r["original_metrics"][k]
-                for r in subset
-                if r["original_metrics"][k]
-            ]
-            stats[k] = dict(denominator=len(values), mean_percent=sum(values) * 100 / len(values))
-        summary[label] = dict(
-            tasks=len(subset),
-            programs=len({r["program_id"] for r in subset}),
-            identical=sum(r["slice_sha256"] == r["original_sha256"] for r in subset),
-            modes=dict(Counter(r["constructor_mode"] for r in subset)),
-            metrics=stats,
-        )
-    dump(out / "summary.json", summary)
     protocol = dict(
         inventory_sha256=sha(inventory),
         tasks=len(rows),
@@ -181,7 +163,7 @@ def finalize(rows, inventory, out, jobs):
         source_hashes=code_hashes(),
     )
     dump(out / "build-protocol.json", protocol)
-    print(json.dumps(summary["all"], ensure_ascii=False))
+    print(f"Compiled {len(rows)} slices.")
 
 
 def location(build, row):

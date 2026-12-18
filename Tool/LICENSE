@@ -1,15 +1,4 @@
-# FSF-Slicer
-
-Generate Java slices and verify them against functional scenarios.
-
-Use the Python and OpenJDK versions in [run_config.json](../Experimental-results/run_config.json). Run commands from `Tool/` and use only trusted Java files.
-
-```sh
-python -m fsf_tool check-run --output ../run
-```
-
-<details>
-<summary>MIT License</summary>
+MIT License
 
 Copyright (c) 2026 FSF-Slicer contributors
 
@@ -33,4 +22,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-</details>

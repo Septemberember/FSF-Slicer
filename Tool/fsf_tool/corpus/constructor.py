@@ -49,7 +49,8 @@ def _walk(root):
 
 def _clean(node):
     return not any(
-        getattr(node, field, None) for field in ("selectors", "prefix_operators", "postfix_operators")
+        getattr(node, field, None)
+        for field in ("selectors", "prefix_operators", "postfix_operators")
     )
 
 
@@ -130,7 +131,10 @@ def _restrict(node, env, positive=True):
         return {k: (min(v[0], right[k][0]), max(v[1], right[k][1])) for k, v in left.items()}
     if op not in REVERSE:
         return env
-    for a, b, rel in ((node.operandl, node.operandr, op), (node.operandr, node.operandl, REVERSE[op])):
+    for a, b, rel in (
+        (node.operandl, node.operandr, op),
+        (node.operandr, node.operandl, REVERSE[op]),
+    ):
         name, value = plain_name(a), _interval(b, {})
         if name in env and value and value[0] == value[1]:
             pair = IntervalDispatch.restrict(env[name], rel if positive else INVERSE[rel], value[0])
@@ -321,7 +325,11 @@ def prepare(entry, inventory_dir, scenario_id):
     if [asdict(row) for row in family] != entry["scenarios"]:
         raise ValueError(f"Inventory disagrees with original FSF {raw}")
     chosen = next(row for row in family if f"T{row.index}" == scenario_id)
-    spec = FSFSpec.load(checked(folder / entry["fsf"], entry["fsf_sha256"])) if "fsf" in entry else None
+    spec = (
+        FSFSpec.load(checked(folder / entry["fsf"], entry["fsf_sha256"]))
+        if "fsf" in entry
+        else None
+    )
     program = parse_java(java, spec.method if spec else None)
     if spec is None:
         methods = [
@@ -344,7 +352,12 @@ def _linear(statements):
                 return False
         elif not isinstance(
             statement,
-            (jt.ReturnStatement, jt.ThrowStatement, jt.LocalVariableDeclaration, jt.StatementExpression),
+            (
+                jt.ReturnStatement,
+                jt.ThrowStatement,
+                jt.LocalVariableDeclaration,
+                jt.StatementExpression,
+            ),
         ):
             return False
     return True
@@ -366,7 +379,9 @@ def _concrete_witness(node, spec, narrowed):
     if not values:
         candidates = [()]
     else:
-        common = [tuple(pool[i % len(pool)] for pool in values) for i in range(max(map(len, values)))]
+        common = [
+            tuple(pool[i % len(pool)] for pool in values) for i in range(max(map(len, values)))
+        ]
         neutral = [pool[0] for pool in values]
         axis = [
             tuple(neutral[:i] + [x] + neutral[i + 1 :])
@@ -406,7 +421,9 @@ def _domain_state(program, spec, scenario, bounds):
     symbols = {n: make_symbol(n, k) for n, k in types.items()}
     engine = ExpressionEngine(types)
     testing = engine.evaluate(node, symbols)
-    obligation = z3.And(domain_constraint(symbols, spec.inputs, spec.config), *engine.guards, testing)
+    obligation = z3.And(
+        domain_constraint(symbols, spec.inputs, spec.config), *engine.guards, testing
+    )
     context = z3.Context()
     solver = z3.SimpleSolver(ctx=context)
     solver.set(rlimit=12000, random_seed=0)
@@ -415,7 +432,7 @@ def _domain_state(program, spec, scenario, bounds):
     return "nonempty" if answer == z3.sat else "empty" if answer == z3.unsat else "unknown"
 
 
-def _construct(program, spec, scenario):
+def _construct(program, spec, scenario, clocks):
     original = program.source
     if _linear(program.method.body):
         return PhysicalSlice(
@@ -446,7 +463,9 @@ def _construct(program, spec, scenario):
     )
     if domain == "nonempty" and not issues and not has_short_return:
         try:
-            result = FSFGuidedSlicer(program, spec, preserve_structure=True).slice(scenario)
+            result = FSFGuidedSlicer(program, spec, preserve_structure=True, clocks=clocks).slice(
+                scenario
+            )
             if result.source != original:
                 return PhysicalSlice(
                     result.source, "pdg", result.pruning_proofs, " ".join(result.warnings)
@@ -466,8 +485,8 @@ def _construct(program, spec, scenario):
     )
 
 
-def construct(program, spec, scenario, *, output_path=None):
-    result = _construct(program, spec, scenario)
+def construct(program, spec, scenario, *, output_path=None, clocks=None):
+    result = _construct(program, spec, scenario, clocks)
     if output_path is not None:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)

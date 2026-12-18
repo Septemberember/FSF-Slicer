@@ -10,7 +10,6 @@ import subprocess
 from functools import cached_property
 from time import perf_counter_ns as now
 
-import javalang.tree as jt
 import z3
 
 from fsf_tool.errors import FSFToolError
@@ -24,7 +23,7 @@ from fsf_tool.expression import (
     parse_expression,
 )
 from fsf_tool.models import Judgment
-from fsf_tool.report import scenario_to_dict
+from fsf_tool.serialization import scenario_to_dict
 from fsf_tool.tbfv import TBFVEngine
 
 from .inputs import FSFSpec, check, inputs_for, parse_java
@@ -91,8 +90,7 @@ def extra_inputs(spec, predicate, independent_limit):
     return selected.values()
 
 
-def symbolic(executor, data, return_type):
-    ex = executor.execute(data)
+def symbolic(executor, data, return_type, ex):
     subs = []
     for name, symbol in executor.input_symbols.items():
         value = data[name]
@@ -211,12 +209,11 @@ def domain_only(f, folder, sid, program):
     ), dict(empty_proof=query)
 
 
-def run_jvm(classes, binary, row, data, level="lines"):
+def run_jvm(classes, binary, row, data, clocks):
     kinds = row["params"]
     cmd = [
         "java",
         "-Xmx512m",
-        "-Dtrace.level=" + level,
         "-XX:ActiveProcessorCount=1",
         "-Duser.language=en",
         "-Duser.country=US",
@@ -231,8 +228,6 @@ def run_jvm(classes, binary, row, data, level="lines"):
     if row["backend"] == "finite":
         for n in kinds:
             cmd.extend(map(str, row["ranges"][n]))
-    if level != "lines":
-        cmd.insert(1, "-Xint")
     payload = "".join(
         ",".join(wire(point[n], kind) for n, kind in kinds.items()) + "\n" for point in data
     )
@@ -242,7 +237,13 @@ def run_jvm(classes, binary, row, data, level="lines"):
     check(p.returncode == 0, (p.stderr[:500], row["task"], binary))
     replies = [line.split("\t") for line in p.stdout.splitlines()]
     k, ns = replies.pop()
-    check(k == "inside_ns", "missing JVM timing")
+    j, dyn, setup = replies.pop()
+    check(
+        k == "inside_ns" and j == "profile_ns" and 0 <= int(dyn) <= int(ns) - int(setup),
+        row["task"],
+    )
+    clocks["jvm_execution_ms"] = int(dyn) / 1e6
+    clocks["jvm_transform_ms"] = int(setup) / 1e6
     return replies, wall, int(ns) / 1e6
 
 
@@ -301,7 +302,14 @@ def at_input(point, symbols):
     return z3.And(*eqs) if eqs else z3.BoolVal(True)
 
 
-def certify(engine, scenario, result, budget):
+def certify(engine, scenario, result, budget, clocks):
+    def execute(data):
+        before = now()
+        execution = engine.executor.execute(data)
+        clocks["extra_concrete_ms"] += (now() - before - execution.symbolic_ns) / 1e6
+        clocks["extra_symbolic_ms"] += execution.symbolic_ns / 1e6
+        return execution
+
     spec = engine.spec
     tests = {}
     details = []
@@ -328,14 +336,18 @@ def certify(engine, scenario, result, budget):
         seen.add(digest)
         builder = z3.Solver()
         builder.add(formula)
+        before = now()
         smt2 = builder.to_smt2()
+        clocks["query_transport_ms"] += (now() - before) / 1e6
         s = z3.Solver()
         s.set(
             random_seed=spec.config.random_seed,
             timeout=spec.config.solver_timeout_ms,
             rlimit=30000,
         )
+        before = now()
         s.from_string(smt2)
+        clocks["query_transport_ms"] += (now() - before) / 1e6
         t = now()
         status = s.check()
         solver_ns += now() - t
@@ -387,7 +399,7 @@ def certify(engine, scenario, result, budget):
     for path in result.paths:
         if len(proofs) >= budget:
             break
-        ex = engine.executor.execute(path.test_case)
+        ex = execute(path.test_case)
         probe(z3.And(base, path.path_condition), path.index, "reach")
         probe(
             z3.And(
@@ -412,57 +424,24 @@ def certify(engine, scenario, result, budget):
         ):
             add(point)
     for test in tests.values():
-        details.append(symbolic(engine.executor, test, engine.program.return_type))
+        details.append(symbolic(engine.executor, test, engine.program.return_type, execute(test)))
     return list(tests.values()), details, proofs, solver_ns / 1e6, seed_count
 
 
-def needs_instruction_trace(program):
-    for _, node in program.method:
-        if isinstance(
-            node,
-            (
-                jt.IfStatement,
-                jt.SwitchStatement,
-                jt.ForStatement,
-                jt.DoStatement,
-                jt.WhileStatement,
-                jt.TernaryExpression,
-                jt.CatchClause,
-            ),
-        ):
-            return True
-        if isinstance(node, jt.BinaryOperation) and node.operator in ("&&", "||"):
-            return True
-    return False
-
-
-def symbolic_route(classes, binary, plan, program, spec, scenario, budget):
+def symbolic_route(classes, binary, plan, program, spec, scenario, budget, clocks):
     engine = (NaNEngine if plan["backend"] == "ieee_nan" else TBFVEngine)(program, spec)
     result = engine.verify(scenario)
     phases = result.phase_ms
     before = now()
-    tests, details, proofs, solver, seeds = certify(engine, scenario, result, budget)
+    tests, details, proofs, solver, seeds = certify(engine, scenario, result, budget, clocks)
     derivation = (now() - before) / 1e6 - solver
-    rows, wall, inside = run_jvm(classes, binary, plan, tests[:seeds])
-    check(len(rows) == seeds, "Unexpected number of verifier witnesses")
-    level = "none"
-    if len(tests) > seeds:
-        level = "bytecodes" if needs_instruction_trace(program) else "plain"
-        start = max(0, seeds - 1)
-        more, extra_wall, extra_inside = run_jvm(classes, binary, plan, tests[start:], level)
-        check(len(more) == len(tests) - start, "Unexpected interpreter count")
-        if seeds:
-            check(more[0][:2] == rows[-1][:2], "Replay disagreement between VMs")
-            details[seeds - 1]["interpreter_control"] = more.pop(0)[2]
-        rows.extend(more)
-        wall += extra_wall
-        inside += extra_inside
+    rows, wall, inside = run_jvm(classes, binary, plan, tests, clocks)
     check(len(rows) == len(tests), "Unexpected observation count")
     conflicts = 0
-    for index, (test, detail, (kind, value, trace)) in enumerate(zip(tests, details, rows, strict=True)):
+    for test, detail, (kind, value, trace) in zip(tests, details, rows, strict=True):
         detail.update(
             input=test,
-            trace_level="lines" if index < seeds else level,
+            trace_level="lines",
             java_trace=trace,
             actual=dict(kind=kind, value=value),
         )
@@ -487,7 +466,7 @@ def symbolic_route(classes, binary, plan, program, spec, scenario, budget):
         paths=len(result.paths),
         replayed=len(rows),
         seed_witnesses=seeds,
-        additional_trace=level,
+        additional_trace="lines" if len(tests) > seeds else "none",
         jvm_conflicts=conflicts,
         comparable=sum(d["available"] for d in details),
         smt_solving_ms=phases.get("smt_solving", 0.0) + solver,
@@ -505,18 +484,35 @@ def symbolic_route(classes, binary, plan, program, spec, scenario, budget):
     return row, dict(verifier=scenario_to_dict(result), witnesses=details, prefixes=proofs)
 
 
-def route(classes, binary, row, src, f, base, budget):
+def route(classes, binary, row, src, f, base, budget, clocks):
     start = now()
+    clocks.update(
+        extra_concrete_ms=0.0,
+        extra_symbolic_ms=0.0,
+        query_transport_ms=0.0,
+        jvm_execution_ms=0.0,
+        jvm_transform_ms=0.0,
+    )
     program = parse_java(src, row["method"])
     sid = row["scenario"]
     if row["backend"] == "empty":
         stats, detail = domain_only(f, base, sid, program)
     elif row["backend"] == "finite":
-        stats, detail = finite(*run_jvm(classes, binary, row, []), row)
+        stats, detail = finite(*run_jvm(classes, binary, row, [], clocks), row)
     else:
         spec = FSFSpec.load(base / f["fsf"])
         sc = next(s for s in spec.scenarios if s.id == sid)
-        stats, detail = symbolic_route(classes, binary, row, program, spec, sc, budget)
-    encoded = json.dumps(dict(stats=stats, evidence=detail), ensure_ascii=False, default=str)
+        stats, detail = symbolic_route(classes, binary, row, program, spec, sc, budget, clocks)
+    stats.update(clocks)
+    stats["gross_dynamic_ms"] = stats["dynamic_execution_ms"]
+    stats["gross_path_ms"] = stats["path_derivation_ms"]
+    stats["dynamic_execution_ms"] += (
+        clocks["extra_concrete_ms"] + clocks["jvm_execution_ms"] - stats["jvm_inside_ms"]
+    )
+    stats["path_derivation_ms"] -= clocks["extra_concrete_ms"] + clocks["query_transport_ms"]
+    before = now()
+    evidence = json.dumps(detail, ensure_ascii=False, default=str)
+    stats["evidence_json_ms"] = (now() - before) / 1e6
+    encoded = '{"stats":' + json.dumps(stats, allow_nan=False) + ',"evidence":' + evidence + "}"
     stats["verify_ms"] = (now() - start) / 1e6
     return stats, encoded

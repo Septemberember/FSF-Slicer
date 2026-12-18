@@ -16,7 +16,7 @@ from .expression import effective_bounds
 from .java_frontend import parse_java
 from .models import FSFSpec
 from .preservation import compare_judgments, check_preservation
-from .report import issues_to_dict, scenario_to_dict, slice_to_dict, write_reports
+from .serialization import issues_to_dict, scenario_to_dict, slice_to_dict
 from .slicer import FSFGuidedSlicer, compile_slice, SliceResult, metrics_for_source
 from .tbfv import TBFVEngine, inconclusive
 from .validation import reconcile_spec, validate_fsf
@@ -27,7 +27,9 @@ def compile_program(program):
         path = Path(directory) / f"{program.class_name}.java"
         path.write_text(program.source, encoding="utf-8")
         metrics = metrics_for_source(program.source, program.method_name)
-        result = compile_slice(SliceResult("", program.source, path, set(), set(), {}, metrics, metrics))
+        result = compile_slice(
+            SliceResult("", program.source, path, set(), set(), {}, metrics, metrics)
+        )
         return {"ok": result.compile_ok, "message": result.compile_message}
 
 
@@ -90,8 +92,6 @@ def analyze(java_path, fsf_path, output_dir, force=False):
         "method": program.method_name,
         "analysis_domain": _domain(spec),
         "configuration": asdict(spec.config),
-        "limits": asdict(spec.config),
-        "semantic_model": "Bounded Java scalar integers, Booleans and supported binary64 operations; observations projected to outputs used by D",
         "source_sha256": hashlib.sha256(program.source.encode()).hexdigest(),
         "fsf_sha256": hashlib.sha256(Path(fsf_path).read_bytes()).hexdigest(),
         "environment": runtime_metadata(),
@@ -143,7 +143,9 @@ def analyze(java_path, fsf_path, output_dir, force=False):
         if compilation["ok"] is False:
             sliced = inconclusive(scenario.id, "ORIGINAL_COMPILE_FAILED: " + compilation["message"])
         elif slice_result.compile_ok is False:
-            sliced = inconclusive(scenario.id, "SLICE_COMPILE_FAILED: " + slice_result.compile_message)
+            sliced = inconclusive(
+                scenario.id, "SLICE_COMPILE_FAILED: " + slice_result.compile_message
+            )
         else:
             sliced_program = parse_java(slice_result.output_path, spec.method)
             sliced = TBFVEngine(sliced_program, spec).verify(scenario)
@@ -157,8 +159,7 @@ def analyze(java_path, fsf_path, output_dir, force=False):
 
 def _finish(payload, root, started):
     payload["total_elapsed_ms"] = (time.perf_counter() - started) * 1000
-    json_path, html_path = write_reports(payload, root)
-    payload["report_json"], payload["report_html"] = str(json_path), str(html_path)
+    (root / "analysis.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload
 
 
@@ -181,13 +182,6 @@ def _write_graph(pdg, root):
         "control_edges": sorted(pdg.control_edges),
     }
     (root / "dependence-graph.json").write_text(json.dumps(graph, indent=2), encoding="utf-8")
-    lines = ["digraph PDG {"]
-    for n in nodes:
-        lines.append(f"  n{n['id']} [label={json.dumps(str(n['id']) + ': ' + n['text'])}];")
-    for kind, style in [("data_edges", "solid"), ("control_edges", "dashed")]:
-        for a, b in graph[kind]:
-            lines.append(f"  n{a} -> n{b} [style={style}];")
-    (root / "dependence-graph.dot").write_text("\n".join([*lines, "}"]) + "\n", encoding="utf-8")
 
 
 def slice_only(java_path, fsf_path, output_dir):
@@ -211,7 +205,9 @@ def verify_only(java_path, fsf_path):
     compilation = compile_program(program) if spec.config.compile_slices else {"ok": None}
     if compilation["ok"] is False:
         return [
-            scenario_to_dict(inconclusive(s.id, "ORIGINAL_COMPILE_FAILED: " + compilation["message"]))
+            scenario_to_dict(
+                inconclusive(s.id, "ORIGINAL_COMPILE_FAILED: " + compilation["message"])
+            )
             for s in spec.scenarios
         ]
     engine = TBFVEngine(program, spec)

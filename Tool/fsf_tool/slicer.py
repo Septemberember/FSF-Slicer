@@ -8,7 +8,13 @@ from pathlib import Path
 
 import javalang
 
-from .expression import ExpressionEngine, collect_uses, domain_constraint, make_symbol, parse_expression
+from .expression import (
+    ExpressionEngine,
+    collect_uses,
+    domain_constraint,
+    make_symbol,
+    parse_expression,
+)
 from .java_frontend import JavaEmitter, JavaProgram, switch_suffix
 from .models import FSFSpec, FunctionalScenario
 from .pdg import PDGBuilder
@@ -60,7 +66,10 @@ class SliceResult:
 
 
 class FSFGuidedSlicer:
-    def __init__(self, program: JavaProgram, spec: FSFSpec, *, preserve_structure=False) -> None:
+    def __init__(
+        self, program: JavaProgram, spec: FSFSpec, *, preserve_structure=False, clocks=None
+    ) -> None:
+        self.clocks = clocks
         self.preserve_structure = preserve_structure
         self.program = program
         self.spec = spec
@@ -95,10 +104,11 @@ class FSFGuidedSlicer:
         self.return_tree = None
         if (
             not self.support_issues
-            and self.spec.config.slicing_mode == "fsf"
             and simple_outputs
             and (not self.direct_return or program.return_type == "boolean")
-            and any(v.type in {"int", "long", "byte", "char", "short"} for v in spec.inputs.values())
+            and any(
+                v.type in {"int", "long", "byte", "char", "short"} for v in spec.inputs.values()
+            )
         ):
             self.return_tree = ReturnTree.from_program(program)
         if self.direct_return:
@@ -110,7 +120,7 @@ class FSFGuidedSlicer:
         self.graph_ready = False
         self.linear = (
             LinearDeclarations.from_program(program)
-            if not self.support_issues and simple_outputs and self.spec.config.slicing_mode == "fsf"
+            if not self.support_issues and simple_outputs
             else None
         )
         if self.linear is not None:
@@ -132,11 +142,17 @@ class FSFGuidedSlicer:
         )
         self.has_branch = self.has_loop = False
         if self.pdg is not None:
-            loops = (javalang.tree.ForStatement, javalang.tree.WhileStatement, javalang.tree.DoStatement)
+            loops = (
+                javalang.tree.ForStatement,
+                javalang.tree.WhileStatement,
+                javalang.tree.DoStatement,
+            )
             for node_id, node in self.pdg.nodes.items():
                 if isinstance(node.ast, loops):
                     self.has_loop = self.has_branch = True
-                elif isinstance(node.ast, (javalang.tree.IfStatement, javalang.tree.SwitchStatement)):
+                elif isinstance(
+                    node.ast, (javalang.tree.IfStatement, javalang.tree.SwitchStatement)
+                ):
                     self.has_branch = True
                 if isinstance(node.ast, javalang.tree.LocalVariableDeclaration):
                     for name in node.defs:
@@ -149,7 +165,14 @@ class FSFGuidedSlicer:
         if self.support_issues:
             return None
         try:
-            return PDGBuilder(self.program, self.observable_sources).build()
+            builder = PDGBuilder(self.program, self.observable_sources)
+            start = time.perf_counter_ns()
+            try:
+                return builder.build()
+            finally:
+                if self.clocks is not None:
+                    self.clocks["pdg_ms"] += (time.perf_counter_ns() - start) / 1e6
+                    self.clocks["pdg_calls"] += 1
         except Exception as exc:
             self.support_issues.append(f"Conservative source retention: {exc}")
             return None
@@ -167,7 +190,9 @@ class FSFGuidedSlicer:
 
     @cached_property
     def symbols(self):
-        return {name: make_symbol(name, variable.type) for name, variable in self.spec.inputs.items()}
+        return {
+            name: make_symbol(name, variable.type) for name, variable in self.spec.inputs.items()
+        }
 
     @cached_property
     def domain(self):
@@ -175,7 +200,9 @@ class FSFGuidedSlicer:
 
     @cached_property
     def engine(self):
-        return ExpressionEngine({name: variable.type for name, variable in self.spec.inputs.items()})
+        return ExpressionEngine(
+            {name: variable.type for name, variable in self.spec.inputs.items()}
+        )
 
     @staticmethod
     def _must_preserve(ast):
@@ -311,7 +338,8 @@ class FSFGuidedSlicer:
             node_id = self.pdg.node_ids[id(statement)]
             node = self.pdg.nodes[node_id]
             declaration_required = (
-                isinstance(statement, javalang.tree.LocalVariableDeclaration) and node.defs & referenced
+                isinstance(statement, javalang.tree.LocalVariableDeclaration)
+                and node.defs & referenced
             )
             if (
                 node.defs
@@ -326,7 +354,9 @@ class FSFGuidedSlicer:
             referenced.update(node.uses | node.defs)
         return list(reversed(retained))
 
-    def slice(self, scenario: FunctionalScenario, output_dir: str | Path | None = None) -> SliceResult:
+    def slice(
+        self, scenario: FunctionalScenario, output_dir: str | Path | None = None
+    ) -> SliceResult:
         started = time.perf_counter()
         if self.return_tree is not None:
             fast = self.return_tree.specialize(scenario)
@@ -358,11 +388,9 @@ class FSFGuidedSlicer:
                 core.update(self.statement_ids)
             original = self.program.method.body[0]
             source, metrics, proofs = self.program.source, self.original_metrics, []
-            if (
-                self.spec.config.slicing_mode == "fsf"
-                and isinstance(original.expression, javalang.tree.TernaryExpression)
-                and self.program.parameters == {n: v.type for n, v in self.spec.inputs.items()}
-            ):
+            if isinstance(
+                original.expression, javalang.tree.TernaryExpression
+            ) and self.program.parameters == {n: v.type for n, v in self.spec.inputs.items()}:
                 specialized = specialize_ternary(self.program, original.expression, scenario)
                 if specialized is not None:
                     statement, proof = specialized
@@ -396,7 +424,11 @@ class FSFGuidedSlicer:
                 kept = emitter.emitted_ids
                 metrics = self._emitted_metrics(source, emitter)
             else:
-                source, kept, metrics = self.program.source, self.statement_ids, self.original_metrics
+                source, kept, metrics = (
+                    self.program.source,
+                    self.statement_ids,
+                    self.original_metrics,
+                )
             result = SliceResult(
                 scenario.id,
                 source,
@@ -429,7 +461,9 @@ class FSFGuidedSlicer:
         input_vars = self._scenario_inputs(scenario)
         output_vars = self._scenario_outputs(scenario)
         forward_starts = {
-            self.pdg.parameter_nodes[name] for name in input_vars if name in self.pdg.parameter_nodes
+            self.pdg.parameter_nodes[name]
+            for name in input_vars
+            if name in self.pdg.parameter_nodes
         }
         export_starts: set[int] = set()
         for name in output_vars:
@@ -450,20 +484,20 @@ class FSFGuidedSlicer:
         constant = None
         if (
             self.has_branch
-            and self.spec.config.slicing_mode == "fsf"
             and self.observable_sources.get("return_value") == "return"
             and all(self.observable_sources[n] in {"return", "exception"} for n in output_vars)
         ):
             constant = finite_switch_return(self.program, scenario)
             if constant is None and not self.has_loop:
                 if not self.preserve_structure:
-                    constant = signed_guard_return(self.program, self.spec, scenario, self.pdg.node_ids)
+                    constant = signed_guard_return(
+                        self.program, self.spec, scenario, self.pdg.node_ids
+                    )
                 if constant is None:
                     constant = scalar_residual(self.program, scenario)
         if (
             constant is None
             and self.has_branch
-            and self.spec.config.slicing_mode == "fsf"
             and self.boolean_table is not None
             and all(self.observable_sources[n] in {"return", "exception"} for n in output_vars)
         ):
@@ -471,7 +505,6 @@ class FSFGuidedSlicer:
         if (
             constant is None
             and self.has_loop
-            and self.spec.config.slicing_mode == "fsf"
             and self.observable_sources.get("return_value") == "return"
             and all(self.observable_sources[n] in {"return", "exception"} for n in output_vars)
         ):
@@ -501,8 +534,10 @@ class FSFGuidedSlicer:
                 constant = loop_return(self.program, scenario, self.pdg.node_ids)
             if constant is None:
                 constant = bounded_loop_return(self.program, self.spec, scenario, self.pdg.node_ids)
-        if self.has_branch and self.spec.config.slicing_mode != "backward" and constant is None:
-            scalar = scalar_dispatch(self.program, self.spec, scenario) if not self.has_loop else None
+        if self.has_branch and constant is None:
+            scalar = (
+                scalar_dispatch(self.program, self.spec, scenario) if not self.has_loop else None
+            )
             if scalar is not None:
                 pruned, proofs = scalar
                 removable = set()
@@ -561,7 +596,9 @@ class FSFGuidedSlicer:
             source = self.program.source
             pruned, proofs = {}, []
             emitted_ids = {i for i, n in self.pdg.nodes.items() if not n.pseudo}
-            warnings.append(f"Original source retained because reconstruction was unavailable: {exc}")
+            warnings.append(
+                f"Original source retained because reconstruction was unavailable: {exc}"
+            )
         output_path = None
         if output_dir is not None:
             scenario_folder = Path(output_dir) / scenario.id
@@ -569,7 +606,9 @@ class FSFGuidedSlicer:
             output_path = scenario_folder / f"{self.program.class_name}.java"
             output_path.write_text(source, encoding="utf-8")
         original = self.original_metrics
-        sliced = original if source == self.program.source else self._emitted_metrics(source, emitter)
+        sliced = (
+            original if source == self.program.source else self._emitted_metrics(source, emitter)
+        )
         all_emitted = self.statement_ids
         return SliceResult(
             scenario_id=scenario.id,

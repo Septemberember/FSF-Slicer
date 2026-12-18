@@ -163,23 +163,17 @@ def audit(inventory, output, bound, timeout_ms):
                     row["certificate"] = str(rel)
                 elif answer == z3.sat:
                     row["model"] = {
-                        n: str(solver.model().eval(v, model_completion=True)) for n, v in symbols.items()
+                        n: str(solver.model().eval(v, model_completion=True))
+                        for n, v in symbols.items()
                     }
                 else:
                     row["reason"] = solver.reason_unknown()
             except (FSFToolError, ValueError, z3.Z3Exception, ArithmeticError) as error:
                 row.update(status="unknown", reason=str(error))
-    (output / "tasks.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
-    summary = {
-        "tasks": len(rows),
-        "states": dict(Counter(r["status"] for r in rows)),
-        "unprepared_integral_bound": bound,
-        "solver_timeout_ms": timeout_ms,
-        "z3": z3.get_version_string(),
-        "inventory_sha256": hashlib.sha256(inventory.read_bytes()).hexdigest(),
-    }
-    (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(summary))
+    (output / "tasks.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
+    )
+    dump(output / "inventory.json", {"inventory_sha256": sha(inventory)})
 
 
 def choose(job):
@@ -240,11 +234,15 @@ def choose(job):
             code, full, ranges, proof = build_spec(aux, scenario, 4096)
             n = math.prod(hi - lo + 1 for lo, hi in ranges.values())
             check(0 < n <= 1002001, (family, sid, n))
-            code = code.replace("public class ScenarioSpec implements", f"public class {tag} implements")
+            code = code.replace(
+                "public class ScenarioSpec implements", f"public class {tag} implements"
+            )
             d.update(backend="finite", full=full, ranges=ranges, proof=proof, grid=n)
         else:
             d.update(backend="ieee_nan" if special else "symbolic")
-            decl = " ".join(f"{k} {n}=({BOX[k]})__args[{i}];" for i, (n, k) in enumerate(types.items()))
+            decl = " ".join(
+                f"{k} {n}=({BOX[k]})__args[{i}];" for i, (n, k) in enumerate(types.items())
+            )
             code = f"public class {tag} implements RunJava.Guard {{ public boolean applies(Object[] __args) {{ {decl} return ({sc.testing}); }} }}\n"
         guard = root / "predicates" / (tag + ".java")
         guard.write_text(code)
@@ -255,7 +253,7 @@ def choose(job):
 def build(root, workers):
     inventory = root / "inputs/inventory.json"
     check(
-        sha(inventory) == read(root / "domains/summary.json")["inventory_sha256"],
+        sha(inventory) == read(root / "domains/inventory.json")["inventory_sha256"],
         "different inventory",
     )
     status = {}

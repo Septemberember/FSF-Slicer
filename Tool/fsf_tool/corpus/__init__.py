@@ -3,7 +3,6 @@ import shutil
 from .compile import compile_jobs, emit, finalize
 from .inputs import audit, build, prepare
 from .measure import measure
-from .results import summarize
 
 
 def run(args):
@@ -13,8 +12,12 @@ def run(args):
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
         raise ValueError("Use a new or empty output directory.")
     if args.java:
-        if not (args.fsf and args.fsf.is_file() and args.java.is_file() and args.java.suffix == ".java"):
-            raise ValueError("Use --java and --fsf with a Java source and paired text specification.")
+        if not (
+            args.fsf and args.fsf.is_file() and args.java.is_file() and args.java.suffix == ".java"
+        ):
+            raise ValueError(
+                "Use --java and --fsf with a Java source and paired text specification."
+            )
         dataset = root / "source"
         folder = dataset / "Custom" / args.java.stem
         folder.mkdir(parents=True)
@@ -27,11 +30,12 @@ def run(args):
     inputs = root / "inputs"
     inventory = inputs / "inventory.json"
     prepare(dataset, inputs, 500)
-    audit(inventory, root / "domains", 500, 2000)
-    build(root, min(args.workers, 4))
+    if not args.slice_only:
+        audit(inventory, root / "domains", 500, 2000)
+        build(root, min(args.workers, 4))
     out = root / "build"
     rows, jobs = emit(inventory, out)
     compile_jobs(jobs, min(3, args.workers))
     finalize(rows, inventory, out, jobs)
-    measure(root, args.workers, args.repeats, 32)
-    summarize(root)
+    if not args.slice_only:
+        measure(root, args.workers, args.repeats, 32)

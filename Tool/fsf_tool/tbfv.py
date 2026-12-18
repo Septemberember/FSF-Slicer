@@ -154,7 +154,9 @@ class TBFVEngine:
                 warnings.append("DUPLICATE_PATH: execution did not refine the input region.")
                 break
             if not z3.is_true(generator.model().eval(condition, model_completion=True)):
-                warnings.append("PATH_MODEL_MISMATCH: derived condition excludes the generating test.")
+                warnings.append(
+                    "PATH_MODEL_MISMATCH: derived condition excludes the generating test."
+                )
                 break
             seen.add(key)
             generator.add(z3.Not(condition))
@@ -254,7 +256,7 @@ class TBFVEngine:
                 if check == z3.sat:
                     return Judgment(
                         "unsound",
-                        "T ∧ C_i does not imply D(f_i(x)/y) and the declared output bounds.",
+                        "T and C_i does not imply D(f_i(x)/y) and the declared output bounds.",
                         model_as_dict(solver.model(), self.input_symbols, self.spec.inputs),
                     )
                 if check == z3.unknown:
@@ -271,7 +273,8 @@ class TBFVEngine:
                 "Every scenario input in the configured domain is covered, and every output satisfies D.",
             )
         return Judgment(
-            "locally_sound", "D holds on completed explored paths; scenario input coverage is partial."
+            "locally_sound",
+            "D holds on completed explored paths; scenario input coverage is partial.",
         )
 
     def _completeness(self, scenario, defining_ast, testing, paths, full, names, sound=False):
@@ -329,12 +332,14 @@ class TBFVEngine:
             check = self._check(solver)
             if check == z3.unsat:
                 return Judgment(
-                    "complete", "Every output in ∃x(domain ∧ T ∧ D) is reached on an explored path."
+                    "complete",
+                    "Every output in exists x (domain and T and D) is reached on an explored path.",
                 )
             if check == z3.unknown:
                 return Judgment("inconclusive", "COMPLETENESS_UNKNOWN: " + solver.reason_unknown())
             counterexample = {
-                n: model_value(solver.model(), s, self.spec.outputs[n].type) for n, s in symbols.items()
+                n: model_value(solver.model(), s, self.spec.outputs[n].type)
+                for n, s in symbols.items()
             }
             if full:
                 return Judgment(
@@ -418,7 +423,8 @@ class TBFVEngine:
                     check = self._check(solver)
                     if check == z3.unknown:
                         return Judgment(
-                            "inconclusive", f"COMPLETENESS_UNKNOWN: {label}: " + solver.reason_unknown()
+                            "inconclusive",
+                            f"COMPLETENESS_UNKNOWN: {label}: " + solver.reason_unknown(),
                         )
                 if label == "specification" and check == z3.unsat:
                     break
@@ -437,7 +443,7 @@ class TBFVEngine:
                     )
         return Judgment(
             "complete",
-            "Every output in the declared finite output domain allowed by ∃x(domain ∧ T ∧ D) is reached on an explored path.",
+            "Every output in the declared finite output domain allowed by exists x (domain and T and D) is reached on an explored path.",
         )
 
     def _check(self, solver):
@@ -453,5 +459,7 @@ class TBFVEngine:
 
     def _solver(self, *, quantified=False):
         solver = z3.Solver() if quantified else z3.SimpleSolver()
-        solver.set(timeout=self.spec.config.solver_timeout_ms, random_seed=self.spec.config.random_seed)
+        solver.set(
+            timeout=self.spec.config.solver_timeout_ms, random_seed=self.spec.config.random_seed
+        )
         return solver

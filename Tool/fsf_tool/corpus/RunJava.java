@@ -8,9 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
 
-
 public final class RunJava {
-
 
     public interface Guard { boolean applies(Object[] input); }
     public interface Spec extends Guard {
@@ -77,7 +75,7 @@ public final class RunJava {
         throw new IllegalArgumentException("Unsupported JVM parameter: " + type);
     }
 
-
+    private static long executeNs, setupNs;
     private static int count;
     private static long digest;
     private static final int[] lines=new int[128];
@@ -92,22 +90,18 @@ public final class RunJava {
         Class<?> materialize(byte[] bytes) { return defineClass(null,bytes,0,bytes.length); }
     }
 
-    static Method instrument(Method method, boolean instructions) throws Exception {
+    static Method instrument(Method method) throws Exception {
         String path="/"+method.getDeclaringClass().getName().replace('.','/')+".class";
         byte[] data;
         try (InputStream in=RunJava.class.getResourceAsStream(path)) { data=in.readAllBytes(); }
         ClassFile api=ClassFile.of();
         ClassModel cls=api.parse(data);
         ClassDesc recorder=ClassDesc.of("RunJava");
-        int[] index={0};
         byte[] tracedBytes=api.transformClass(cls,ClassTransform.transformingMethodBodies(
             m->m.methodName().equalsString(method.getName()), (b,element)->{
 
-                if (instructions && element instanceof Instruction) {
-                    b.ldc(++index[0]).invokestatic(recorder,"record",MethodTypeDesc.of(ConstantDescs.CD_void,ConstantDescs.CD_int));
-                }
                 b.with(element);
-                if (!instructions && element instanceof LineNumber marker) {
+                if (element instanceof LineNumber marker) {
 
                     b.ldc(marker.line()-1).invokestatic(recorder,"record",MethodTypeDesc.of(ConstantDescs.CD_void,ConstantDescs.CD_int));
                 }
@@ -154,8 +148,10 @@ public final class RunJava {
             }
             if (!spec.applies(values)) continue;
             ++admitted;
+            long tick=System.nanoTime();
             Observation observed=execute(method, values);
             trace.update((i+"\t"+observed.wire()+"\n").getBytes(StandardCharsets.UTF_8));
+            executeNs+=System.nanoTime()-tick;
             Object output=spec.project(observed.value(), observed.exception());
             boolean returned=output!=NO_RETURN;
             if (returned) reached.add(output);
@@ -186,18 +182,24 @@ public final class RunJava {
         if (predicate instanceof Spec finite) {
             grid(m,finite,args,out);
         } else {
-            String mode=System.getProperty("trace.level","lines");
-            Method copy=mode.equals("plain")?null:instrument(m,mode.equals("bytecodes"));
+            long setup=System.nanoTime();
+            Method copy=instrument(m);
+            setupNs=System.nanoTime()-setup;
             BufferedReader in=new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
             for (String line; (line=in.readLine())!=null;) {
                 String[] row=line.split(",",-1);
                 Object[] input=new Object[types.length];
                 for (int i=0;i<types.length;i++) input[i]=argument(types[i], row[i]);
                 if (!predicate.applies(input)) throw new IllegalArgumentException("Witness outside T: "+line);
+                long tick=System.nanoTime();
                 Observation ordinary=execute(m,input);
-                out.println(show(ordinary)+"\t"+(copy==null?"plain":recordPath(copy,input,ordinary)));
+                String traced=recordPath(copy,input,ordinary);
+                executeNs+=System.nanoTime()-tick;
+                out.println(show(ordinary)+"\t"+traced);
             }
         }
-        out.println("inside_ns\t"+(System.nanoTime()-start));
+        long end=System.nanoTime();
+        out.println("profile_ns\t"+executeNs+"\t"+setupNs);
+        out.println("inside_ns\t"+(end-start));
     }
 }

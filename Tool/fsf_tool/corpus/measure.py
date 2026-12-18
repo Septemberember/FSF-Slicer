@@ -54,7 +54,9 @@ def prepare(root, classes, workers, repeats, budget):
         cpu_count=os.cpu_count(),
         python=platform.python_version(),
         z3=z3.get_version_string(),
-        java=subprocess.check_output(["java", "-version"], text=True, stderr=subprocess.STDOUT).strip(),
+        java=subprocess.check_output(
+            ["java", "-version"], text=True, stderr=subprocess.STDOUT
+        ).strip(),
         workers=workers,
         repeats=repeats,
         optional_queries=budget,
@@ -66,8 +68,6 @@ def prepare(root, classes, workers, repeats, budget):
         plan_sha256=sha(root / "plan.json"),
         workload_sha256=sha(build / "tasks.jsonl"),
         compiler_driver_sha256=sha(HERE / "RunJava.java"),
-        clock="perf_counter_ns. Actual fresh construction and both route calls. Verification includes parsing, any solver or JVM work and serialization. Standalone javac and evidence writes are outside. JVM startup included in verification total, separated from inside execution and tracing.",
-        benchmark_scope="All measured attempts. Empty T tasks check the domain on each side. No dummy path, JVM or result for an unreachable program input.",
     )
     return items, protocol
 
@@ -90,9 +90,10 @@ def run_task(job):
                 order.reverse()
             result = dict(task=tag, repeat=rep, order=order, backend=row["backend"])
             for side in order:
+                clocks = dict(pdg_ms=0.0, pdg_calls=0)
                 if side == "slice":
                     start = now()
-                    built = constructor.construct(*prepared, output_path=output)
+                    built = constructor.construct(*prepared, output_path=output, clocks=clocks)
                     result["construction_ms"] = (now() - start) / 1e6
                     result["constructor"] = built.mode
                 actual = sha(paths[side])
@@ -100,7 +101,9 @@ def run_task(job):
                     actual == code[side]["sha256"],
                     (tag, side, "source hash does not match compilation"),
                 )
-                values, encoded = route(classes, code[side]["entry"], row, paths[side], f, base, budget)
+                values, encoded = route(
+                    classes, code[side]["entry"], row, paths[side], f, base, budget, clocks
+                )
                 values["source_sha256"] = actual
                 result[side] = values
                 if rep == 1:

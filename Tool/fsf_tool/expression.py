@@ -85,7 +85,14 @@ def output_constraint(symbols, specs):
 def parse_expression(text):
     parts = re.split(r"""('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")""", text)
     for i in range(0, len(parts), 2):
-        for a, b in {"∧": "&&", "∨": "||", "¬": "!", "≤": "<=", "≥": ">=", "≠": "!="}.items():
+        for a, b in {
+            "\u2227": "&&",
+            "\u2228": "||",
+            "\xac": "!",
+            "\u2264": "<=",
+            "\u2265": ">=",
+            "\u2260": "!=",
+        }.items():
             parts[i] = parts[i].replace(a, b)
     normalized = "".join(parts)
     try:
@@ -171,9 +178,17 @@ def _literal_type(raw):
 
 
 def _constant(qualifier, member):
-    kinds = {"Integer": "int", "Long": "long", "Short": "short", "Byte": "byte", "Character": "char"}
+    kinds = {
+        "Integer": "int",
+        "Long": "long",
+        "Short": "short",
+        "Byte": "byte",
+        "Character": "char",
+    }
     if qualifier == "Double" and member in {"NaN", "POSITIVE_INFINITY", "NEGATIVE_INFINITY"}:
-        return {"NaN": math.nan, "POSITIVE_INFINITY": math.inf, "NEGATIVE_INFINITY": -math.inf}[member]
+        return {"NaN": math.nan, "POSITIVE_INFINITY": math.inf, "NEGATIVE_INFINITY": -math.inf}[
+            member
+        ]
     if qualifier not in kinds or member not in {"MIN_VALUE", "MAX_VALUE"}:
         raise UnsupportedJavaError(f"Unsupported constant {qualifier}.{member}")
     return TYPE_LIMITS[kinds[qualifier]][member == "MAX_VALUE"]
@@ -208,7 +223,9 @@ def cast_value(kind, value):
             else value
         )
         if width < 32:
-            value = z3.ZeroExt(32 - width, value) if kind == "char" else z3.SignExt(32 - width, value)
+            value = (
+                z3.ZeroExt(32 - width, value) if kind == "char" else z3.SignExt(32 - width, value)
+            )
         return value
     if type(value) is not int:
         raise UnsupportedJavaError("Only integral values have a Java integer encoding.")
@@ -255,7 +272,9 @@ def _double_compare(a, b):
         less = z3.Or(
             z3.fpLT(a, b), z3.fpIsNaN(b), z3.And(z3.fpIsZero(a), z3.fpIsZero(b), z3.fpIsNegative(a))
         )
-        return z3.If(a == b, z3.BitVecVal(0, 32), z3.If(less, z3.BitVecVal(-1, 32), z3.BitVecVal(1, 32)))
+        return z3.If(
+            a == b, z3.BitVecVal(0, 32), z3.If(less, z3.BitVecVal(-1, 32), z3.BitVecVal(1, 32))
+        )
     if a < b:
         return -1
     if a > b:
@@ -416,7 +435,9 @@ class ExpressionEngine:
                 "char",
                 "int",
             }:
-                raise ExpressionError(f"Integer.{node.member} requires one argument convertible to int.")
+                raise ExpressionError(
+                    f"Integer.{node.member} requires one argument convertible to int."
+                )
             return "int"
         if (
             isinstance(node, javalang.tree.MethodInvocation)
@@ -440,7 +461,11 @@ class ExpressionEngine:
             "Double",
             "java.lang.Double",
         }:
-            methods = {"compare": ("int", 2), "isNaN": ("boolean", 1), "doubleToLongBits": ("long", 1)}
+            methods = {
+                "compare": ("int", 2),
+                "isNaN": ("boolean", 1),
+                "doubleToLongBits": ("long", 1),
+            }
             if node.member not in methods or len(node.arguments) != methods[node.member][1]:
                 raise UnsupportedJavaError(f"Unsupported Double method or arity: {node.member}")
             return methods[node.member][0]
@@ -482,7 +507,9 @@ class ExpressionEngine:
                 value = z3.Not(value) if z3.is_bool(value) else not value
             elif op in {"-", "+", "~"}:
                 if kind == "boolean":
-                    raise ExpressionError("Numeric unary operators cannot be applied to Boolean values.")
+                    raise ExpressionError(
+                        "Numeric unary operators cannot be applied to Boolean values."
+                    )
                 kind = kind if kind in {"long", "double"} else "int"
                 value = cast_value(kind, -value if op == "-" else ~value if op == "~" else value)
             else:
@@ -529,7 +556,9 @@ class ExpressionEngine:
                         and _literal_type(zero.value) in {"int", "long"}
                         and _literal(zero.value) == 0
                     ):
-                        a, b = [cast_value("double", self.evaluate(arg, env)) for arg in call.arguments]
+                        a, b = [
+                            cast_value("double", self.evaluate(arg, env)) for arg in call.arguments
+                        ]
                         equal = same_observation(a, b, "double")
                         if op == "==":
                             return equal
@@ -589,7 +618,9 @@ class ExpressionEngine:
             kind = self.kind(node)
             if isinstance(condition, bool) or self.choose is not None:
                 decision = self.choose(condition) if self.choose is not None else condition
-                return cast_value(kind, self.evaluate(node.if_true if decision else node.if_false, env))
+                return cast_value(
+                    kind, self.evaluate(node.if_true if decision else node.if_false, env)
+                )
             yes = cast_value(kind, self._under(condition, node.if_true, env))
             no = cast_value(kind, self._under(z3.Not(condition), node.if_false, env))
             if kind in INTEGER_TYPES:
@@ -603,7 +634,10 @@ class ExpressionEngine:
             return cast_value(type_to_string(node.type), self.evaluate(node.expression, env))
         elif isinstance(node, javalang.tree.MethodInvocation):
             full = f"{node.qualifier}.{node.member}"
-            if node.qualifier in {"Integer", "java.lang.Integer"} and node.member in INT_BIT_METHODS:
+            if (
+                node.qualifier in {"Integer", "java.lang.Integer"}
+                and node.member in INT_BIT_METHODS
+            ):
                 kind = self.kind(node)
                 argument = cast_value(kind, self.evaluate(node.arguments[0], env))
                 return _int_bit_method(node.member, argument)
@@ -669,7 +703,9 @@ class ExpressionEngine:
 def type_to_string(node):
     if node is None:
         return "void"
-    return str(getattr(node, "name", str(node))) + "[]" * len(getattr(node, "dimensions", None) or [])
+    return str(getattr(node, "name", str(node))) + "[]" * len(
+        getattr(node, "dimensions", None) or []
+    )
 
 
 def model_value(model, symbol, type_name):
