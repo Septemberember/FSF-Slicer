@@ -16,7 +16,4 @@ The [task mapping](experiment_task_mapping.xlsx) links each scenario to its line
 
 [timing_raw.jsonl](timing_raw.jsonl) contains 7,400 paired records. Match each record to Table 3 by `task_id` and `repeat`. For each side, subtract `start_ms` from `end_ms` to get the total in milliseconds.
 
-## Supporting checks
-
-The [Slicer4J](FSF-Slicer-Baseline/) and [JavaSlicer](FSF-Slicer-JavaSlicer/) records cover 570 shared replay tasks. A separate [JVM replay](Independent-JVM-Verification/) compares 159 scenarios.
 
