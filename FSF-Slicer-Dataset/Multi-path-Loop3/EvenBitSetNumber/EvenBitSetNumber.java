@@ -1,4 +1,3 @@
-// Source: adapted implementation and specifications from the independent 236-program maintenance corpus, Multi-path Loop/EvenBitSetNumber/EvenBitSetNumber.verified.java.
 public class EvenBitSetNumber {
 
     public static int evenBitSetNumber(int n) {

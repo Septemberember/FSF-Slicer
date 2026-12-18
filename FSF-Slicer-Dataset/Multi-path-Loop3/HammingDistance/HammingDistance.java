@@ -1,4 +1,3 @@
-// Source: adapted implementation and specifications from the independent 236-program maintenance corpus, Multi-path Loop/HammingDistance/HammingDistance.verified.java.
 public class HammingDistance {
 
     public static int hammingDistance(int n1, int n2) {

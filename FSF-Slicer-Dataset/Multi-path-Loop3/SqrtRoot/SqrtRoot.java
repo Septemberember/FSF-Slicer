@@ -1,4 +1,3 @@
-// Source: adapted implementation and specifications from the independent 236-program maintenance corpus, Multi-path Loop/SqrtRoot/SqrtRoot.verified.java.
 public class SqrtRoot {
 
     public static int sqrtRoot(int num) {

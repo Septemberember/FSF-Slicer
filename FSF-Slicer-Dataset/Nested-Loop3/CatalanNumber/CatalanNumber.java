@@ -1,4 +1,3 @@
-// Source: adapted implementation and specifications from the independent 236-program maintenance corpus, Nested Loop/CatalanNumber/CatalanNumber.verified.java.
 public class CatalanNumber {
 
     public static int catalanNumber(int num) {

@@ -1,4 +1,3 @@
-// Source: adapted implementation and specifications from the independent 236-program maintenance corpus, Multi-path Loop/SetLeftMostUnsetBit/SetLeftMostUnsetBit.verified.java.
 public class SetLeftMostUnsetBit {
 
     public static int setLeftMostUnsetBit(int n) {
