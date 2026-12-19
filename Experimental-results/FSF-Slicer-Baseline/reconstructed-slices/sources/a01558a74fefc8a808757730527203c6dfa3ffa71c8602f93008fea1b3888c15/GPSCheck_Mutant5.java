@@ -1,7 +1,0 @@
-public class GPSCheck_Mutant5 {
-
-    public static int GPSCheck(int satellites, int signalStrength) {
-        int alarm = 0;
-        return alarm;
-    }
-}

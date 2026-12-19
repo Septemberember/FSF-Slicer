@@ -1,5 +1,4 @@
 {
-  "slice_version": "2.0.1",
   "input_bounds_inclusive": [
     -100,
     100
@@ -8,11 +7,16 @@
   "scenarios": 159,
   "paired_inputs": 12462,
   "paired_outcome_differences": 0,
-  "tbfv_rerun": false,
+  "both_sound_complete": 159,
   "archived_tbfv_comparison": {
     "match": 148,
     "mismatch": 0,
     "partial_or_inconclusive": 5,
     "no_verdict": 6
+  },
+  "fresh_tbfv_comparison": {
+    "match": 159,
+    "mismatch": 0,
+    "inconclusive": 0
   }
 }

@@ -326,6 +326,10 @@ def certify(engine, scenario, result, budget, clocks):
     for path in result.paths:
         add(path.test_case)
     seed_count = len(tests)
+    if budget == 0:
+        for test in tests.values():
+            details.append(symbolic(engine.executor, test, engine.program.return_type, execute(test)))
+        return list(tests.values()), details, [], 0.0, seed_count
 
     def probe(formula, path_id, kind):
         nonlocal solver_ns
@@ -429,8 +433,10 @@ def certify(engine, scenario, result, budget, clocks):
 
 
 def symbolic_route(classes, binary, plan, program, spec, scenario, budget, clocks):
+    core_start = now()
     engine = (NaNEngine if plan["backend"] == "ieee_nan" else TBFVEngine)(program, spec)
     result = engine.verify(scenario)
+    clocks["tbfv_engine_ms"] = (now() - core_start) / 1e6
     phases = result.phase_ms
     before = now()
     tests, details, proofs, solver, seeds = certify(engine, scenario, result, budget, clocks)
@@ -514,5 +520,8 @@ def route(classes, binary, row, src, f, base, budget, clocks):
     evidence = json.dumps(detail, ensure_ascii=False, default=str)
     stats["evidence_json_ms"] = (now() - before) / 1e6
     encoded = '{"stats":' + json.dumps(stats, allow_nan=False) + ',"evidence":' + evidence + "}"
-    stats["verify_ms"] = (now() - start) / 1e6
+    end = now()
+    stats["verify_start_ns"] = start
+    stats["verify_end_ns"] = end
+    stats["verify_ms"] = (end - start) / 1e6
     return stats, encoded

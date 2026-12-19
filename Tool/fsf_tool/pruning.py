@@ -56,19 +56,19 @@ class BranchPruner:
                         self.cache[formula] = False
                         return False
             if self.solver is None:
-                self.solver = z3.SimpleSolver()
+                self.solver = z3.SimpleSolver(ctx=z3.Context())
                 self.solver.set(
                     timeout=self.spec.config.solver_timeout_ms,
                     random_seed=self.spec.config.random_seed,
                     rlimit=self.spec.config.pruning_resource_limit,
                 )
             self.solver.push()
-            self.solver.add(reduced)
+            self.solver.add(reduced.translate(self.solver.ctx))
             result = self.solver.check()
             if result == z3.unknown:
                 self.unknown_checks += 1
             if result == z3.sat:
-                self.last_witness = self.solver.model()
+                self.last_witness = self.solver.model().translate(formula.ctx)
             self.cache[formula] = result == z3.unsat
             self.solver.pop()
         return self.cache[formula]

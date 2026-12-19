@@ -38,4 +38,4 @@ def run(args):
     compile_jobs(jobs, min(3, args.workers))
     finalize(rows, inventory, out, jobs)
     if not args.slice_only:
-        measure(root, args.workers, args.repeats, 32)
+        measure(root, args.workers, args.repeats, 0 if args.paths_only else 32)

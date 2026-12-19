@@ -40,6 +40,11 @@ def build_parser():
     batch.add_argument("--output", type=Path, required=True)
     batch.add_argument("--workers", type=int, default=8)
     batch.add_argument("--repeats", type=int, default=10)
+    batch.add_argument(
+        "--paths-only",
+        action="store_true",
+        help="Use generated verification paths without auxiliary queries and extra probes",
+    )
     batch.add_argument("--slice-only", action="store_true", help="Only generate and compile slices")
     return parser
 

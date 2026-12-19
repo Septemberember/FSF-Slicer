@@ -14,6 +14,6 @@ The [program manifest](program_manifest.csv) lists 250 Java programs. The [task 
 
 The [task mapping](experiment_task_mapping.xlsx) links each scenario to its line in [verdicts.jsonl](verdicts.jsonl) through `result_record`. Each line gives the original and slice judgments for one `task_id`. The [diagnostics workbook](diagnostics_22.xlsx) lists the 22 inconclusive tasks.
 
-[timing_raw.jsonl](timing_raw.jsonl) contains 7,400 paired records. Match each record to Table 3 by `task_id` and `repeat`. For each side, subtract `start_ms` from `end_ms` to get the total in milliseconds.
+[timing_raw.jsonl](timing_raw.jsonl) contains 7,400 paired records. Match each record to Table 3 by `task_id` and `repeat`. Use `original_total_ms` and `slice_total_ms` for the paired totals.
 
-
+From the repository root, run `python Experimental-results/verify_records.py` to check the records and [file checksums](../SHA256SUMS).

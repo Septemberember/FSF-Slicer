@@ -1,0 +1,39 @@
+method: calculate
+inputs:
+  num1: {type: int, min: -2147483648, max: 2147483647}
+  num2: {type: int, min: -2147483648, max: 2147483647}
+  operator: {type: char, min: 0, max: 65535}
+outputs:
+  return_value: {type: int, source: return}
+  exception: {type: int, source: exception, min: 0, max: 4}
+scenarios:
+  - id: T1
+    T: operator == '+'
+    D: return_value == num1 + num2
+  - id: T2
+    T: operator == '-'
+    D: return_value == num1 - num2
+  - id: T3
+    T: operator == '*'
+    D: return_value == num1 * num2
+  - id: T4
+    T: operator == '/' && num2 != 0
+    D: return_value == num1 / num2
+  - id: T5
+    T: operator == '/' && num2 == 0
+    D: exception == 1
+  - id: T6
+    T: operator == '%' && num2 != 0
+    D: return_value == num1 % num2
+  - id: T7
+    T: operator == '%' && num2 == 0
+    D: exception == 1
+  - id: T8
+    T: operator != '+' && operator != '-' && operator != '*' && operator != '/' && operator != '%'
+    D: exception == 2
+analysis:
+  max_paths: 128
+  max_loop_iterations: 128
+  solver_timeout_ms: 10000
+  compare_original: true
+  compile_slices: true

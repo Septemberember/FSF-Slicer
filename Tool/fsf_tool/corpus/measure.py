@@ -1,6 +1,8 @@
 import concurrent.futures as futures
 import datetime
 import gzip
+import hashlib
+import importlib.metadata
 import json
 import os
 import platform
@@ -53,6 +55,15 @@ def prepare(root, classes, workers, repeats, budget):
         os=platform.platform(),
         cpu_count=os.cpu_count(),
         python=platform.python_version(),
+        dependencies={package: importlib.metadata.version(package) for package in ("javalang","PyYAML","z3-solver","six","setuptools")},
+        clock="perf_counter_ns",
+        route_scope="source_check_construction_verification",
+        domain_radius=500,
+        solver_timeout_ms=10000,
+        solver_seed=0,
+        max_paths=128,
+        max_loop_iterations=128,
+        precheck_timeout_ms=2000,
         z3=z3.get_version_string(),
         java=subprocess.check_output(
             ["java", "-version"], text=True, stderr=subprocess.STDOUT
@@ -60,6 +71,7 @@ def prepare(root, classes, workers, repeats, budget):
         workers=workers,
         repeats=repeats,
         optional_queries=budget,
+        validation_mode="path_witnesses" if budget == 0 else "path_witnesses_and_probes",
         shuffle_seed=2026,
         pythonhashseed=os.getenv("PYTHONHASHSEED"),
         engine=code_hashes(),
@@ -91,10 +103,11 @@ def run_task(job):
             result = dict(task=tag, repeat=rep, order=order, backend=row["backend"])
             for side in order:
                 clocks = dict(pdg_ms=0.0, pdg_calls=0)
+                start = now()
                 if side == "slice":
-                    start = now()
                     built = constructor.construct(*prepared, output_path=output, clocks=clocks)
-                    result["construction_ms"] = (now() - start) / 1e6
+                    result["construction_end_ns"] = now()
+                    result["construction_ms"] = (result["construction_end_ns"] - start) / 1e6
                     result["constructor"] = built.mode
                 actual = sha(paths[side])
                 check(
@@ -104,7 +117,14 @@ def run_task(job):
                 values, encoded = route(
                     classes, code[side]["entry"], row, paths[side], f, base, budget, clocks
                 )
+                end = now()
+                values["start_ns"] = start
+                values["end_ns"] = end
+                values["total_ms"] = (end - start) / 1e6
+                elapsed = result["construction_ms"] if side == "slice" else 0.0
+                values["route_overhead_ms"] = values["total_ms"] - elapsed - values["verify_ms"]
                 values["source_sha256"] = actual
+                values["evidence_sha256"] = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
                 result[side] = values
                 if rep == 1:
                     with gzip.open(
@@ -131,7 +151,8 @@ def run_task(job):
                 result["different_observations"] = any(
                     sig["original"][x] != sig["slice"][x] for x in shared
                 )
-            result["slice_total_ms"] = result["construction_ms"] + result["slice"]["verify_ms"]
+            result["slice_total_ms"] = result["slice"]["total_ms"]
+            result["original_total_ms"] = result["original"]["total_ms"]
             print(
                 json.dumps(result, allow_nan=False, separators=(",", ":")),
                 file=log,

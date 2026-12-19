@@ -1,0 +1,18 @@
+{
+  "seed": 19012027,
+  "proposals": 2048,
+  "cap": 96,
+  "eligible_tasks": 683,
+  "observed_tasks": 509,
+  "observations": 37381,
+  "original_differences": 0,
+  "original_D_failures": 0,
+  "fsf_differences": 0,
+  "fsf_D_failures": 0,
+  "javaslicer_differences": 281,
+  "javaslicer_D_failures": 281,
+  "javaslicer_extended_differences": 0,
+  "javaslicer_extended_D_failures": 0,
+  "slicer4j_differences": 0,
+  "slicer4j_D_failures": 0
+}

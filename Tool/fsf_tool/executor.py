@@ -335,7 +335,7 @@ class ConcolicExecutor:
 
     def _sum_loop(self, node, state):
         if node not in self.loop_plans:
-            self.loop_plans[node] = recognize(node) or invariant_sum.plan(node)
+            self.loop_plans[node] = recognize(node, allow_inclusive=True) or invariant_sum.plan(node)
         loop = self.loop_plans[node]
         if loop is None:
             return False
@@ -350,6 +350,16 @@ class ConcolicExecutor:
         sym = state.symbolic_env
         start, stop = con[loop.index], con.get(loop.bound, loop.bound)
         sym_start, sym_stop = sym[loop.index], sym.get(loop.bound, loop.bound)
+        if loop.inclusive:
+            extreme = (1 << 31) - 1 if loop.ascending else -(1 << 31)
+            if stop == extreme:
+                return False
+            step = 1 if loop.ascending else -1
+            stop += step
+            started = perf_counter_ns()
+            self._record_condition(sym_stop != extreme, True, state)
+            sym_stop = sym_stop + step
+            state.symbolic_ns += perf_counter_ns() - started
         entered = start < stop if loop.ascending else start > stop
         started = perf_counter_ns()
         predicate = sym_start < sym_stop if loop.ascending else sym_start > sym_stop

@@ -106,9 +106,10 @@ class Loop:
     bound: object
     ascending: bool
     effects: tuple
+    inclusive: bool = False
 
 
-def recognize(node):
+def recognize(node, *, allow_inclusive=False):
     if isinstance(node, tree.WhileStatement):
         cond, body = node.condition, statements(node.body)
         if not body or not isinstance(body[-1], tree.StatementExpression):
@@ -121,10 +122,11 @@ def recognize(node):
         step = update(node.control.update[0])
     else:
         return None
-    if not isinstance(cond, tree.BinaryOperation) or not plain(cond) or cond.operator not in ("<", ">"):
+    comparisons = ("<", ">", "<=", ">=") if allow_inclusive else ("<", ">")
+    if not isinstance(cond, tree.BinaryOperation) or not plain(cond) or cond.operator not in comparisons:
         return None
     index = member(cond.operandl)
-    ascending = cond.operator == "<"
+    ascending = cond.operator in ("<", "<=")
     if not index or step != (index, 1 if ascending else -1):
         return None
     bound = member(cond.operandr)
@@ -135,7 +137,7 @@ def recognize(node):
     effects = []
     if not collect(body, index, (), effects) or any(name == bound for name, _, _ in effects):
         return None
-    return Loop(index, bound, ascending, tuple(effects))
+    return Loop(index, bound, ascending, tuple(effects), cond.operator in ("<=", ">="))
 
 
 def wide(n):

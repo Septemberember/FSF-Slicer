@@ -1,7 +1,0 @@
-public class EchoIntLoop_Original {
-
-    public static int echo(int x) {
-        int res = 0;
-        return res;
-    }
-}

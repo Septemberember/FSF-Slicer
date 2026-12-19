@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from itertools import islice, product
 from pathlib import Path
 
@@ -30,6 +30,7 @@ from fsf_tool.slicer import FSFGuidedSlicer
 from fsf_tool.support import support_issues
 
 from .inputs import checked
+from .linear_predicate import specialize_return
 
 INT = (-(2**31), 2**31 - 1)
 
@@ -312,8 +313,8 @@ class PhysicalSlice:
     def family(self):
         if self.mode == "pdg":
             return "primary"
-        if self.mode == "source_guard":
-            return "source_guard"
+        if self.mode in {"source_guard", "linear_predicate"}:
+            return self.mode
         return "identity"
 
 
@@ -435,6 +436,10 @@ def _domain_state(program, spec, scenario, bounds):
 def _construct(program, spec, scenario, clocks):
     original = program.source
     if _linear(program.method.body):
+        simplified = specialize_return(program, scenario.testing_condition)
+        if simplified is not None:
+            source, proof = simplified
+            return PhysicalSlice(source, "linear_predicate", [proof], "")
         return PhysicalSlice(
             original,
             "linear_original",
@@ -487,6 +492,22 @@ def _construct(program, spec, scenario, clocks):
 
 def construct(program, spec, scenario, *, output_path=None, clocks=None):
     result = _construct(program, spec, scenario, clocks)
+    if (
+        result.mode == "empty_original"
+        and spec is not None
+        and spec.inputs
+        and all(v.type == "int" for v in spec.inputs.values())
+    ):
+        full = replace(
+            spec,
+            inputs={
+                name: replace(v, minimum=-(1 << 31), maximum=(1 << 31) - 1)
+                for name, v in spec.inputs.items()
+            },
+        )
+        candidate = _construct(program, full, scenario, clocks)
+        if candidate.mode != "empty_original":
+            result = replace(candidate, reason="Java int domain after bounded exclusion. " + candidate.reason)
     if output_path is not None:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)

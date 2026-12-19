@@ -1,0 +1,9 @@
+row,route,soundness,completeness,permitted,reached,unsound_inputs,missing
+1,original,sound,complete,"[1, 2, 3, 4, 5, 6, 7]","[1, 2, 3, 4, 5, 6, 7]",[],[]
+1,sliced,sound,complete,"[1, 2, 3, 4, 5, 6, 7]","[1, 2, 3, 4, 5, 6, 7]",[],[]
+2,original,sound,incomplete,"[1, 2, 3, 4, 5, 6, 7, 8]","[1, 2, 3, 4, 5, 6, 7]",[],[8]
+2,sliced,sound,incomplete,"[1, 2, 3, 4, 5, 6, 7, 8]","[1, 2, 3, 4, 5, 6, 7]",[],[8]
+3,original,unsound,complete,"[2, 3, 4, 5, 6, 7]","[1, 2, 3, 4, 5, 6, 7]","[1, 9, 36, 100, 225, 441, 784]",[]
+3,sliced,unsound,complete,"[2, 3, 4, 5, 6, 7]","[1, 2, 3, 4, 5, 6, 7]","[1, 9, 36, 100, 225, 441, 784]",[]
+4,original,unsound,incomplete,"[2, 3, 4, 5, 6, 7, 8]","[1, 2, 3, 4, 5, 6, 7]","[1, 9, 36, 100, 225, 441, 784]",[8]
+4,sliced,unsound,incomplete,"[2, 3, 4, 5, 6, 7, 8]","[1, 2, 3, 4, 5, 6, 7]","[1, 9, 36, 100, 225, 441, 784]",[8]
